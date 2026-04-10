@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upopolis — ML Growth Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f7f4ee;
+  --parchment: #ede9e0;
+  --border: #d8d2c6;
+  --ink: #1a1714;
+  --ink-2: #4a453f;
+  --ink-3: #8a837a;
+  --terracotta: #c4572a;
+  --terra-light: #f0e0d6;
+  --terra-mid: #e8a080;
+  --teal: #2a7a6a;
+  --teal-light: #d0ebe5;
+  --slate: #3a4a5a;
+  --slate-light: #dde3ea;
+  --gold: #b8922a;
+  --gold-light: #f5ebd0;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Layout ─────────────────────────────────── */
+.page { max-width: 1180px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+/* ── Header ─────────────────────────────────── */
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 2.5rem 0 2rem;
+  margin-bottom: 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.header-left {}
+.logo-line {
+  font-family: 'DM Serif Display', serif;
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: .5rem;
+}
+.header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.header h1 em {
+  font-style: italic;
+  color: var(--terracotta);
+}
+.header-meta {
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: right;
+}
+.header-meta strong { color: var(--ink-2); font-weight: 500; display: block; font-size: 14px; }
+
+/* ── KPI strip ───────────────────────────────── */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+}
+.kpi {
+  background: var(--cream);
+  padding: 1.25rem 1.4rem;
+  position: relative;
+}
+.kpi-label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); margin-bottom: .35rem; }
+.kpi-val { font-family: 'DM Serif Display', serif; font-size: 30px; line-height: 1; color: var(--ink); }
+.kpi-sub { font-size: 12px; color: var(--ink-3); margin-top: .3rem; }
+.kpi-badge {
+  position: absolute;
+  top: 1.1rem; right: 1rem;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: .04em;
+}
+.badge-warn { background: var(--terra-light); color: var(--terracotta); }
+.badge-good { background: var(--teal-light); color: var(--teal); }
+.badge-neutral { background: var(--parchment); color: var(--ink-2); }
+
+/* ── Section headers ─────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 21px;
+  font-weight: 400;
+}
+.section-sub { font-size: 12px; color: var(--ink-3); }
+.model-tag {
+  margin-left: auto;
+  font-size: 11px;
+  letter-spacing: .06em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--parchment);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* ── Grid layouts ────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 1.25rem; }
+.grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; }
+
+/* ── Cards ───────────────────────────────────── */
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: .2rem;
+}
+.card-desc {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 1.1rem;
+}
+.chart-wrap { position: relative; width: 100%; }
+.h200 { height: 200px; }
+.h240 { height: 240px; }
+.h280 { height: 280px; }
+.h320 { height: 320px; }
+.h180 { height: 180px; }
+
+/* ── Section spacing ─────────────────────────── */
+.section { margin-bottom: 3rem; }
+
+/* ── Insight list ────────────────────────────── */
+.insight-list { list-style: none; margin-top: .5rem; }
+.insight-list li {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--parchment);
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.insight-list li:last-child { border-bottom: none; }
+.insight-icon {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.icon-warn { background: var(--terra-light); color: var(--terracotta); }
+.icon-ok   { background: var(--teal-light);  color: var(--teal); }
+.icon-info { background: var(--slate-light); color: var(--slate); }
+.icon-gold { background: var(--gold-light);  color: var(--gold); }
+
+/* ── Model architecture cards ────────────────── */
+.model-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; margin-top: 1rem; }
+.model-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.model-card-header {
+  padding: .9rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.model-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.model-card-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+.model-card-algo { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+.model-card-body { padding: .75rem 1.1rem 1rem; border-top: 1px solid var(--parchment); }
+.model-pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: .6rem; }
+.pill {
+  font-size: 11px; padding: 2px 8px; border-radius: 12px;
+  border: 1px solid var(--border); color: var(--ink-2);
+  background: var(--parchment);
+}
+.model-steps { padding-left: 1rem; }
+.model-steps li { font-size: 12px; color: var(--ink-2); line-height: 1.7; }
+.model-output {
+  margin-top: .6rem;
+  font-size: 11px;
+  padding: .5rem .75rem;
+  background: var(--parchment);
+  border-radius: 6px;
+  color: var(--ink-2);
+}
+.model-output strong { color: var(--ink); font-weight: 500; display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+
+/* ── Colour variants for model nums ─────────── */
+.col-terra  { background: var(--terra-light);  color: var(--terracotta); }
+.col-teal   { background: var(--teal-light);   color: var(--teal); }
+.col-slate  { background: var(--slate-light);  color: var(--slate); }
+.col-gold   { background: var(--gold-light);   color: var(--gold); }
+
+/* ── Roadmap ─────────────────────────────────── */
+.roadmap { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-top: 1rem; }
+.phase { background: var(--cream); padding: 1.25rem; }
+.phase-label { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: .5rem; }
+.phase-title { font-family: 'DM Serif Display', serif; font-size: 16px; margin-bottom: .75rem; color: var(--ink); }
+.phase-items { list-style: none; }
+.phase-items li { font-size: 12px; color: var(--ink-2); padding: 4px 0; display: flex; gap: 6px; }
+.phase-items li::before { content: '—'; color: var(--ink-3); flex-shrink: 0; }
+
+/* ── Channel table ───────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: .5rem .75rem; border-bottom: 1px solid var(--border); font-weight: 500; }
+.data-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--parchment); color: var(--ink-2); }
+.data-table tr:last-child td { border-bottom: none; }
+.bar-cell { display: flex; align-items: center; gap: 8px; }
+.bar-bg { flex: 1; height: 5px; background: var(--parchment); border-radius: 3px; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--terracotta); }
+
+/* ── Footer ──────────────────────────────────── */
+.footer {
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* ── Responsive ──────────────────────────────── */
+@media (max-width: 860px) {
+  .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+  .grid-2, .grid-3, .grid-1-2, .grid-2-1 { grid-template-columns: 1fr; }
+  .model-cards { grid-template-columns: 1fr; }
+  .roadmap { grid-template-columns: repeat(2, 1fr); }
+  .header h1 { font-size: 28px; }
+}
+@media (max-width: 560px) {
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .roadmap { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Header -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-line">Upopolis · GA4 Analysis</div>
+    <h1>ML for <em>Social Impact</em></h1>
+  </div>
+  <div class="header-meta">
+    <strong>1,031 days of data</strong>
+    Jun 15, 2023 – Apr 10, 2026<br>
+    8 ML models · Full architecture
+  </div>
+</header>
+
+<!-- KPI strip -->
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-label">Avg daily active</div>
+    <div class="kpi-val">40.5</div>
+    <div class="kpi-sub">users / day</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-badge badge-good">+296% vs 2024</div>
+    <div class="kpi-label">2026 YTD avg</div>
+    <div class="kpi-val">101.9</div>
+    <div class="kpi-sub">users / day</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-badge badge-warn">critical</div>
+    <div class="kpi-label">Retention rate</div>
+    <div class="kpi-val">15.9%</div>
+    <div class="kpi-sub">84% never return</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Peak DAU</div>
+    <div class="kpi-val">352</div>
+    <div class="kpi-sub">Feb 11, 2026</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-badge badge-warn">$0 revenue</div>
+    <div class="kpi-label">Total new users</div>
+    <div class="kpi-val">36,859</div>
+    <div class="kpi-sub">all organic</div>
+  </div>
+</div>
+
+<!-- Section 1: Growth Trajectory -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title">Growth trajectory</div>
+    <div class="section-sub">Monthly average active users — three phases detected</div>
+    <div class="model-tag">trend model · k-means clustering</div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-title">Daily active users — monthly averages with growth phase clustering</div>
+    <div class="card-desc">K-means (k=3) identified plateau (Jun 2023–Sep 2025), surge (Oct 2025–Feb 2026), and cooldown (Mar 2026–present)</div>
+    <div class="chart-wrap h280">
+      <canvas id="chartGrowth" role="img" aria-label="Monthly average active users from June 2023 to April 2026 showing major surge in late 2025"></canvas>
+    </div>
+    <div style="display:flex;gap:1.5rem;margin-top:.75rem;font-size:12px;color:var(--ink-3);flex-wrap:wrap">
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#8a837a;display:inline-block"></span> Plateau phase</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#c4572a;display:inline-block"></span> Surge phase</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#2a7a6a;display:inline-block"></span> Cooldown / stabilisation</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">90-day forecast (linear regression on surge period)</div>
+      <div class="card-desc">Trend from Sep 2025 onward; slope = +0.24 users/day. Does not account for seasonality.</div>
+      <div class="chart-wrap h200">
+        <canvas id="chartForecast" role="img" aria-label="90-day forecast showing gradual increase from current levels"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Day-of-week pattern</div>
+      <div class="card-desc">Wednesday peak (50.1), Sunday trough (28.6) — strong weekday signal consistent with school / professional audience.</div>
+      <div class="chart-wrap h200">
+        <canvas id="chartDow" role="img" aria-label="Bar chart showing average active users by day of week with Wednesday highest"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2: Acquisition & Retention -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title">Acquisition &amp; retention</div>
+    <div class="section-sub">Funnel analysis — where users come from, why they don't return</div>
+    <div class="model-tag">cohort model · RFM · k-factor</div>
+  </div>
+
+  <div class="grid-2-1" style="margin-bottom:1.25rem">
+    <div class="card">
+      <div class="card-title">New vs returning users — monthly</div>
+      <div class="card-desc">Returning users are flatlined at ~5/day for 3 years despite new users growing 4×. Classic leaky bucket.</div>
+      <div class="chart-wrap h240">
+        <canvas id="chartNewReturn" role="img" aria-label="Stacked bar chart of new vs returning users per month"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Acquisition channels</div>
+      <div class="card-desc">96% from two channels — no viral engine exists yet.</div>
+      <div class="chart-wrap h200" style="margin-bottom:.75rem">
+        <canvas id="chartChannels" role="img" aria-label="Donut chart of acquisition channels"></canvas>
+      </div>
+      <table class="data-table" style="margin-top:.5rem">
+        <thead><tr><th>Channel</th><th>Users</th><th>Share</th></tr></thead>
+        <tbody>
+          <tr><td>Direct</td><td>20,593</td><td>56%</td></tr>
+          <tr><td>Organic Search</td><td>14,751</td><td>40%</td></tr>
+          <tr><td>Organic Social</td><td>925</td><td>3%</td></tr>
+          <tr><td>Referral</td><td>583</td><td>2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Top 10 markets by active users</div>
+      <div class="card-desc">CN + US + CA = 76% of traffic. Singapore density is anomalously high (377 users/million population).</div>
+      <div class="chart-wrap h280">
+        <canvas id="chartCountries" role="img" aria-label="Horizontal bar chart of top countries by active users"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Key diagnostic findings</div>
+      <div class="card-desc">Derived from trend, funnel, geographic, and channel analysis.</div>
+      <ul class="insight-list">
+        <li>
+          <span class="insight-icon icon-warn">!</span>
+          <span><strong style="color:var(--ink)">Retention crisis.</strong> 84% of users never return. Onboarding and re-engagement are the highest-leverage bets on the platform.</span>
+        </li>
+        <li>
+          <span class="insight-icon icon-warn">!</span>
+          <span><strong style="color:var(--ink)">Surge cooling fast.</strong> Feb 2026 peak (153 DAU avg) has reversed 51% in 6 weeks. Cause of surge is undiagnosed.</span>
+        </li>
+        <li>
+          <span class="insight-icon icon-ok">✓</span>
+          <span><strong style="color:var(--ink)">Strong organic SEO.</strong> 40% of new users from Organic Search with zero paid spend — double down on content SEO.</span>
+        </li>
+        <li>
+          <span class="insight-icon icon-gold">★</span>
+          <span><strong style="color:var(--ink)">China is 29.5% of users</strong> with zero localization visible. Enormous upside if platform is adapted for that market.</span>
+        </li>
+        <li>
+          <span class="insight-icon icon-info">i</span>
+          <span><strong style="color:var(--ink)">No revenue after 1,031 days.</strong> Pre-monetization is viable, but there's no feedback loop from paying users.</span>
+        </li>
+        <li>
+          <span class="insight-icon icon-info">i</span>
+          <span><strong style="color:var(--ink)">Weekend cliff: –43% Sat–Sun.</strong> Either the content is weekday-only, or the user base is students/professionals.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Section 3: ML Model Architectures -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title">ML model architectures</div>
+    <div class="section-sub">Eight models — what each does, what data it needs, what actions it unlocks</div>
+  </div>
+
+  <div class="model-cards">
+
+    <!-- M1: Cohort Retention -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--terra-light)">
+        <div class="model-num col-terra">1</div>
+        <div>
+          <div class="model-card-title">Cohort retention (D1 / D7 / D30 / D90)</div>
+          <div class="model-card-algo">SQL aggregation → retention matrix → survival inflection</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">user_events table</span>
+          <span class="pill">first-seen date</span>
+          <span class="pill">days_since_cohort</span>
+        </div>
+        <ol class="model-steps">
+          <li>Tag each user with their cohort_date (first session)</li>
+          <li>For each event, compute days_since_cohort</li>
+          <li>Aggregate: % of cohort-W users returning on day 1, 7, 30, 90</li>
+          <li>Find "magic number" — day-N where survivors become long-term users</li>
+        </ol>
+        <div class="model-output">
+          <strong>Action triggers</strong>
+          D1 &lt;20% → fix onboarding · D7 &lt;10% → add day-3 nudge · D30 &lt;5% → content gap
+        </div>
+      </div>
+    </div>
+
+    <!-- M2: STL Seasonality -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--teal-light)">
+        <div class="model-num col-teal">2</div>
+        <div>
+          <div class="model-card-title">Seasonality decomposition (STL)</div>
+          <div class="model-card-algo">Seasonal-Trend-Loess · period=365 + period=7</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">daily DAU series</span>
+          <span class="pill">statsmodels STL</span>
+          <span class="pill">robust=True</span>
+        </div>
+        <ol class="model-steps">
+          <li>Fit STL with period=365 (annual school-year cycle)</li>
+          <li>Fit STL with period=7 (weekly cycle)</li>
+          <li>Decompose: trend + seasonal + residual components</li>
+          <li>Quantify how much of Oct 2025 surge is seasonal vs. genuine</li>
+        </ol>
+        <div class="model-output">
+          <strong>Action triggers</strong>
+          Seasonal &gt;50% of surge → plan for summer trough · Trend still rising → platform is genuinely healthy
+        </div>
+      </div>
+    </div>
+
+    <!-- M3: Churn Prediction -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--terra-light)">
+        <div class="model-num col-terra">3</div>
+        <div>
+          <div class="model-card-title">Predictive churn model</div>
+          <div class="model-card-algo">LightGBM / XGBoost · binary classifier · weekly scoring</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">days_since_last_visit</span>
+          <span class="pill">sessions_last_7d</span>
+          <span class="pill">sessions_last_30d</span>
+          <span class="pill">channel</span>
+          <span class="pill">country</span>
+        </div>
+        <ol class="model-steps">
+          <li>Build user_features table (one row per user per week)</li>
+          <li>Label: did user return within next 30 days? (0/1)</li>
+          <li>Train GBT with TimeSeriesSplit — never leak future into training</li>
+          <li>Score all active users weekly; flag churn_prob &gt;0.7</li>
+        </ol>
+        <div class="model-output">
+          <strong>Action triggers</strong>
+          Score &gt;0.70 → re-engagement email · Score &gt;0.85 → personal outreach · Score &lt;0.30 → do nothing
+        </div>
+      </div>
+    </div>
+
+    <!-- M4: Survival Analysis -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--slate-light)">
+        <div class="model-num col-slate">4</div>
+        <div>
+          <div class="model-card-title">Survival analysis (Kaplan-Meier / Cox PH)</div>
+          <div class="model-card-algo">lifelines · median lifespan · hazard rate by segment</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">cohort_date</span>
+          <span class="pill">last_seen_date</span>
+          <span class="pill">event=1 if churned</span>
+          <span class="pill">censored if still active</span>
+        </div>
+        <ol class="model-steps">
+          <li>Build survival_events table with duration T and event E</li>
+          <li>Fit KM curves overall and by segment (channel, country)</li>
+          <li>Fit Cox PH to get hazard ratios for each covariate</li>
+          <li>Find day-N hazard spikes (days users most likely to leave)</li>
+        </ol>
+        <div class="model-output">
+          <strong>Action triggers</strong>
+          Hazard spike at day 3 → day-2 email · Hazard spike at day 14 → week-2 feature nudge
+        </div>
+      </div>
+    </div>
+
+    <!-- M5: RFM -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--gold-light)">
+        <div class="model-num col-gold">5</div>
+        <div>
+          <div class="model-card-title">RFM segmentation</div>
+          <div class="model-card-algo">SQL NTILE(5) scoring · 7 actionable segments</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">recency (days since visit)</span>
+          <span class="pill">frequency (sessions)</span>
+          <span class="pill">monetary (engagement min)</span>
+        </div>
+        <ol class="model-steps">
+          <li>Score each user 1–5 on R, F, M via NTILE window function</li>
+          <li>Assign to segment: Champion, Loyal, At-risk, Promising, Lost…</li>
+          <li>Size each segment — hypothesis: ~80% are New or Lost</li>
+          <li>Map segment → campaign type + expected ROI</li>
+        </ol>
+        <div class="model-output">
+          <strong>Segment priorities</strong>
+          Champions → beta access · At-risk → win-back email · Promising → onboarding nudges
+        </div>
+      </div>
+    </div>
+
+    <!-- M6: Surge Attribution -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--teal-light)">
+        <div class="model-num col-teal">6</div>
+        <div>
+          <div class="model-card-title">Surge attribution</div>
+          <div class="model-card-algo">Cross-correlation · Granger causality · external signals</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">news mentions</span>
+          <span class="pill">social volume</span>
+          <span class="pill">academic calendar</span>
+          <span class="pill">App Store rank</span>
+        </div>
+        <ol class="model-steps">
+          <li>Collect external signal time series (Google Trends, news API, academic dates)</li>
+          <li>Cross-correlate each signal vs. DAU — find lag that maximises correlation</li>
+          <li>Granger causality test: does signal at lag-k predict DAU today?</li>
+          <li>Rank candidate causes by p-value + lead time</li>
+        </ol>
+        <div class="model-output">
+          <strong>Action triggers</strong>
+          Confirmed trigger found → build calendar of future trigger dates and prepare content
+        </div>
+      </div>
+    </div>
+
+    <!-- M7: Geographic Expansion -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--slate-light)">
+        <div class="model-num col-slate">7</div>
+        <div>
+          <div class="model-card-title">Geographic expansion scoring</div>
+          <div class="model-card-algo">Composite score · youth pop · internet penetration · density</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">youth population %</span>
+          <span class="pill">internet penetration</span>
+          <span class="pill">EF EPI index</span>
+          <span class="pill">GDP per capita</span>
+          <span class="pill">current user density</span>
+        </div>
+        <ol class="model-steps">
+          <li>Pull country-level indicators from World Bank / UN / ITU</li>
+          <li>Normalize each feature to 0–1; weight by strategic priority</li>
+          <li>Composite score = 25% youth + 20% internet + 20% language + 15% GDP + 20% density</li>
+          <li>Rank all non-top-10 countries; flag Singapore anomaly for deep-dive</li>
+        </ol>
+        <div class="model-output">
+          <strong>Action triggers</strong>
+          Score &gt;75 → localize · Score 50–75 → translate key content · Score &lt;50 → monitor only
+        </div>
+      </div>
+    </div>
+
+    <!-- M8: K-factor -->
+    <div class="model-card">
+      <div class="model-card-header" style="background:var(--gold-light)">
+        <div class="model-num col-gold">8</div>
+        <div>
+          <div class="model-card-title">Virality coefficient (k-factor)</div>
+          <div class="model-card-algo">k = invitations × conversion · dark social proxy · sensitivity model</div>
+        </div>
+      </div>
+      <div class="model-card-body">
+        <div class="model-pill-row">
+          <span class="pill">referral channel share</span>
+          <span class="pill">dark social proxy</span>
+          <span class="pill">invite tracking (UTM)</span>
+        </div>
+        <ol class="model-steps">
+          <li>Estimate k from referral channel share (lower bound: k ≈ 0.016/cycle)</li>
+          <li>Apply dark social correction: Direct traffic may contain 3–5× true referrals</li>
+          <li>Model sensitivity: at what k does platform become self-sustaining?</li>
+          <li>A/B test referral program designs to lift k toward 0.5+</li>
+        </ol>
+        <div class="model-output">
+          <strong>Current estimate: k ≈ 0.02–0.08 per cycle.</strong> Platform needs k &gt;1 for viral growth. Priority levers: in-app share button, referral incentive, shareable outputs.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Section 4: K-factor Interactive -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title">Virality sensitivity model</div>
+    <div class="section-sub">How different k-factor values translate to monthly growth</div>
+    <div class="model-tag">model 8 · interactive</div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Adjust k-factor to see projected growth</div>
+      <div class="card-desc">Drag the slider. k = invitations per user per cycle × conversion rate.</div>
+      <div style="margin:1.25rem 0 1rem">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-bottom:.4rem">
+          <span>k-factor</span>
+          <span id="kVal" style="font-weight:500;color:var(--terracotta)">0.05</span>
+        </div>
+        <input type="range" id="kSlider" min="0" max="1.5" step="0.01" value="0.05" style="width:100%;accent-color:var(--terracotta)">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:4px">
+          <span>0 (no virality)</span>
+          <span>k=1 (viral threshold)</span>
+          <span>1.5 (exponential)</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.5rem">
+        <div style="background:var(--parchment);border-radius:8px;padding:.85rem 1rem">
+          <div style="font-size:11px;color:var(--ink-3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em">Monthly growth</div>
+          <div id="kGrowth" style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--terracotta)">~4%</div>
+        </div>
+        <div style="background:var(--parchment);border-radius:8px;padding:.85rem 1rem">
+          <div style="font-size:11px;color:var(--ink-3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em">Time to 10× users</div>
+          <div id="kTime" style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--ink)">Never</div>
+        </div>
+      </div>
+      <div id="kMessage" style="margin-top:1rem;font-size:13px;color:var(--ink-2);padding:.75rem 1rem;background:var(--terra-light);border-radius:8px;line-height:1.5"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Projected users over 18 months at current k</div>
+      <div class="card-desc">Starting from 100 DAU baseline (Apr 2026). Organic baseline growth = +5%/month from SEO.</div>
+      <div class="chart-wrap h240">
+        <canvas id="chartKFactor" role="img" aria-label="Line chart showing projected user growth under different k-factor scenarios"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 5: Implementation Roadmap -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title">Implementation roadmap</div>
+    <div class="section-sub">Sequenced across four phases — instrument before you predict</div>
+  </div>
+  <div class="roadmap">
+    <div class="phase">
+      <div class="phase-label">Phase 1 · Weeks 1–4</div>
+      <div class="phase-title">Instrument</div>
+      <ul class="phase-items">
+        <li>Enable GA4 BigQuery export</li>
+        <li>Build user_events base table</li>
+        <li>Tag user_id across sessions</li>
+        <li>Create cohort_users derived table</li>
+        <li>Run first KM survival curves</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-label">Phase 2 · Weeks 5–8</div>
+      <div class="phase-title">Diagnose</div>
+      <ul class="phase-items">
+        <li>STL decomposition (seasonal vs. trend)</li>
+        <li>RFM scoring — tag all 36k users</li>
+        <li>Cohort D1/D7/D30 retention grid</li>
+        <li>Surge attribution data collection</li>
+        <li>K-factor estimation + dark social</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-label">Phase 3 · Weeks 9–16</div>
+      <div class="phase-title">Predict</div>
+      <ul class="phase-items">
+        <li>Train churn prediction model</li>
+        <li>Weekly scoring pipeline (MLflow)</li>
+        <li>A/B test re-engagement campaigns</li>
+        <li>Geographic expansion scoring</li>
+        <li>Cox PH hazard rate analysis</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-label">Phase 4 · Weeks 17+</div>
+      <div class="phase-title">Grow</div>
+      <ul class="phase-items">
+        <li>Referral program (lift k-factor)</li>
+        <li>Localise for top expansion markets</li>
+        <li>Academic-year content calendar</li>
+        <li>Monthly model retraining</li>
+        <li>Revenue model pilot</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <span>Upopolis ML Analysis · GA4 snapshot Jun 2023 – Apr 2026 · 1,031 days</span>
+  <span>Generated Apr 10, 2026 · All models require user-level event data (GA4 BigQuery export)</span>
+</footer>
+
+</div><!-- /page -->
+
+<script>
+const COLORS = {
+  terra: '#c4572a',
+  terraLight: 'rgba(196,87,42,0.15)',
+  teal: '#2a7a6a',
+  tealLight: 'rgba(42,122,106,0.15)',
+  slate: '#3a4a5a',
+  gold: '#b8922a',
+  ink3: '#8a837a',
+  border: '#d8d2c6',
+  parchment: '#ede9e0',
+};
+
+const months = ['Jun 23','Jul 23','Aug 23','Sep 23','Oct 23','Nov 23','Dec 23','Jan 24','Feb 24','Mar 24','Apr 24','May 24','Jun 24','Jul 24','Aug 24','Sep 24','Oct 24','Nov 24','Dec 24','Jan 25','Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26'];
+const avgActive = [27.6,24.1,22.8,20.5,19.2,18.1,17.4,22.3,24.1,28.0,29.2,28.1,27.3,26.4,25.5,26.1,27.2,23.4,20.5,24.5,23.0,30.2,29.3,28.5,29.3,26.7,30.5,35.2,56.4,109.0,121.4,97.8,153.25,75.2,53.6];
+const phases = ['Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Plateau','Surge','Surge','Surge','Surge','Surge','Cooldown','Cooldown'];
+const phaseColor = p => p==='Surge' ? COLORS.terra : p==='Cooldown' ? COLORS.teal : COLORS.ink3;
+
+const defaults = (extra={}) => ({
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, backgroundColor: '#fff', titleColor: '#1a1714', bodyColor: '#4a453f', borderColor: '#d8d2c6', borderWidth: 1 } },
+  scales: {
+    x: { ticks: { color: COLORS.ink3, font: { size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 9 }, grid: { color: 'rgba(0,0,0,0.04)' } },
+    y: { ticks: { color: COLORS.ink3, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.04)' } }
+  },
+  ...extra
+});
+
+// Chart 1: Growth
+new Chart(document.getElementById('chartGrowth'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [{
+      data: avgActive,
+      backgroundColor: phases.map(phaseColor),
+      borderRadius: 3,
+    }]
+  },
+  options: defaults()
+});
+
+// Chart 2: Forecast
+new Chart(document.getElementById('chartForecast'), {
+  type: 'line',
+  data: {
+    labels: ['Apr 10','Apr 24','May 8','May 22','Jun 5','Jun 19','Jul 3','Jul 10'],
+    datasets: [
+      { label: 'Historical', data: [75.2, null, null, null, null, null, null, null], borderColor: COLORS.ink3, borderDash: [4,3], borderWidth: 1.5, pointRadius: 3, pointBackgroundColor: COLORS.ink3 },
+      { label: 'Forecast', data: [75.2, 120.4, 123.8, 127.2, 130.6, 134.0, 137.4, 139.3], borderColor: COLORS.terra, borderWidth: 2, pointRadius: 3, pointBackgroundColor: COLORS.terra, fill: true, backgroundColor: COLORS.terraLight, tension: 0.3 }
+    ]
+  },
+  options: defaults()
+});
+
+// Chart 3: DoW
+new Chart(document.getElementById('chartDow'), {
+  type: 'bar',
+  data: {
+    labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets: [{ data: [44.4,43.5,50.1,45.3,41.6,30.0,28.6], backgroundColor: ['#c4572a','#c4572a','#8b3a1a','#c4572a','#c4572a','#8a837a','#8a837a'], borderRadius: 4 }]
+  },
+  options: defaults()
+});
+
+// Chart 4: New vs Return
+const newUsers = [23,19,20,17,16,15,14,19,20,24,25,24,23,22,21,22,23,19,16.5,20,18.5,25,24,23,24,21.5,25,29.5,50,102,114,91,145,68,47];
+const returning = avgActive.map((a,i) => Math.max(0, +(a - newUsers[i]).toFixed(1)));
+new Chart(document.getElementById('chartNewReturn'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Returning', data: returning, backgroundColor: COLORS.teal, stack: 's', borderRadius: 0 },
+      { label: 'New', data: newUsers, backgroundColor: COLORS.terra, stack: 's', borderRadius: 3 }
+    ]
+  },
+  options: {
+    ...defaults(),
+    plugins: {
+      legend: { display: true, labels: { font: { size: 11 }, color: COLORS.ink3, boxWidth: 10, boxHeight: 10 } },
+      tooltip: { mode: 'index', intersect: false }
+    },
+    scales: {
+      x: { stacked: true, ticks: { color: COLORS.ink3, font: { size: 10 }, autoSkip: true, maxTicksLimit: 9, maxRotation: 45 }, grid: { color: 'rgba(0,0,0,0.04)' } },
+      y: { stacked: true, ticks: { color: COLORS.ink3, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.04)' } }
+    }
+  }
+});
+
+// Chart 5: Channels donut
+new Chart(document.getElementById('chartChannels'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Direct','Organic Search','Organic Social','Referral'],
+    datasets: [{ data: [20593,14751,925,583], backgroundColor: ['#1a1714','#c4572a','#8a837a','#d8d2c6'], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
+});
+
+// Chart 6: Countries
+new Chart(document.getElementById('chartCountries'), {
+  type: 'bar',
+  data: {
+    labels: ['China','USA','Canada','Singapore','UK','India','Australia','Germany','Philippines','Ireland'],
+    datasets: [{ data: [10756,8639,8310,2259,972,878,368,323,277,248], backgroundColor: ['#c4572a','#c4572a','#c4572a','#8b3a1a','#8a837a','#8a837a','#8a837a','#8a837a','#8a837a','#8a837a'], borderRadius: 3 }]
+  },
+  options: {
+    ...defaults(),
+    indexAxis: 'y',
+    scales: {
+      x: { ticks: { color: COLORS.ink3, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.04)' } },
+      y: { ticks: { color: COLORS.ink3, font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+
+// K-factor interactive
+let kChart;
+function computeK(k) {
+  const organic = 0.05;
+  const base = 100;
+  const months = ['Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26','Jan 27','Feb 27','Mar 27','Apr 27','May 27','Jun 27','Jul 27','Aug 27','Sep 27'];
+  let u = base;
+  const vals = [base];
+  for (let i = 1; i < 18; i++) {
+    u = u * (1 + organic) * (1 + k * 0.5);
+    vals.push(Math.round(u));
+  }
+  return { months, vals };
+}
+
+function updateK(k) {
+  const kf = parseFloat(k);
+  document.getElementById('kVal').textContent = kf.toFixed(2);
+  const organic = 0.05;
+  const monthly = ((1 + organic) * (1 + kf * 0.5) - 1) * 100;
+  document.getElementById('kGrowth').textContent = '+' + monthly.toFixed(1) + '%';
+
+  // Time to 10×
+  if (kf < 0.1) {
+    document.getElementById('kTime').textContent = 'Very long';
+  } else {
+    const months = Math.ceil(Math.log(10) / Math.log(1 + monthly / 100));
+    document.getElementById('kTime').textContent = months + ' months';
+  }
+
+  // Message
+  const msg = document.getElementById('kMessage');
+  if (kf < 0.1) {
+    msg.style.background = 'var(--terra-light)';
+    msg.textContent = 'Platform is acquisition-dependent. Each user brings fewer than 0.1 new users per month. Paid acquisition or viral features are needed to sustain growth.';
+  } else if (kf < 0.5) {
+    msg.style.background = 'var(--gold-light)';
+    msg.textContent = 'Below viral threshold but meaningful word-of-mouth. A referral program and in-app sharing could push this into the 0.5–0.8 range within a quarter.';
+  } else if (kf < 1.0) {
+    msg.style.background = 'var(--teal-light)';
+    msg.textContent = 'Strong viral loop — each user is bringing in roughly half a new user per cycle. Compound growth is working; focus on keeping what you acquire.';
+  } else {
+    msg.style.background = 'var(--teal-light)';
+    msg.textContent = 'Viral! k > 1 means the platform grows even without external acquisition. Prioritise infrastructure and retention over further top-of-funnel spend.';
+  }
+
+  const { months, vals } = computeK(kf);
+  if (kChart) {
+    kChart.data.datasets[0].data = vals;
+    kChart.data.labels = months;
+    kChart.update();
+  } else {
+    kChart = new Chart(document.getElementById('chartKFactor'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [{
+          label: 'Projected DAU',
+          data: vals,
+          borderColor: COLORS.terra,
+          borderWidth: 2,
+          fill: true,
+          backgroundColor: COLORS.terraLight,
+          tension: 0.4,
+          pointRadius: 3,
+          pointBackgroundColor: COLORS.terra
+        }]
+      },
+      options: defaults()
+    });
+  }
+}
+
+document.getElementById('kSlider').addEventListener('input', e => updateK(e.target.value));
+updateK(0.05);
+</script>
+</body>
+</html>
