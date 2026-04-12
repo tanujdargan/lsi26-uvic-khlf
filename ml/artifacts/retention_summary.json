@@ -1,0 +1,266 @@
+{
+  "model": "R(w) = A * exp(-w/tau) + B  (least squares, 3 parameters)",
+  "n_cohorts": 4,
+  "per_cohort_fits": [
+    {
+      "A_pct": 99.599,
+      "tau_weeks": 0.182,
+      "B_pct": 0.401,
+      "rmse_pp": 0.065,
+      "cohort": "Mar 1 - Mar 7",
+      "week0": 622,
+      "n_weeks_observed": 6
+    },
+    {
+      "A_pct": 99.474,
+      "tau_weeks": 0.169,
+      "B_pct": 0.526,
+      "rmse_pp": 0.072,
+      "cohort": "Mar 8 - Mar 14",
+      "week0": 507,
+      "n_weeks_observed": 5
+    },
+    {
+      "A_pct": 99.569,
+      "tau_weeks": 0.1,
+      "B_pct": 0.431,
+      "rmse_pp": 0.133,
+      "cohort": "Mar 15 - Mar 21",
+      "week0": 308,
+      "n_weeks_observed": 4
+    },
+    {
+      "A_pct": 99.627,
+      "tau_weeks": 0.159,
+      "B_pct": 0.373,
+      "rmse_pp": 0.0,
+      "cohort": "Mar 22 - Mar 28",
+      "week0": 536,
+      "n_weeks_observed": 3
+    }
+  ],
+  "per_cohort_curves": [
+    {
+      "cohort": "Mar 1 - Mar 7",
+      "weeks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "predicted_retention_pct": [
+        100.0,
+        0.81,
+        0.403,
+        0.401,
+        0.401,
+        0.401,
+        0.401,
+        0.401,
+        0.401,
+        0.401,
+        0.401,
+        0.401,
+        0.401
+      ],
+      "observed_pct": [
+        100.0,
+        0.804,
+        0.482,
+        0.322,
+        0.322,
+        0.482
+      ]
+    },
+    {
+      "cohort": "Mar 8 - Mar 14",
+      "weeks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "predicted_retention_pct": [
+        100.0,
+        0.794,
+        0.527,
+        0.526,
+        0.526,
+        0.526,
+        0.526,
+        0.526,
+        0.526,
+        0.526,
+        0.526,
+        0.526,
+        0.526
+      ],
+      "observed_pct": [
+        100.0,
+        0.789,
+        0.592,
+        0.394,
+        0.592
+      ]
+    },
+    {
+      "cohort": "Mar 15 - Mar 21",
+      "weeks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "predicted_retention_pct": [
+        100.0,
+        0.436,
+        0.431,
+        0.431,
+        0.431,
+        0.431,
+        0.431,
+        0.431,
+        0.431,
+        0.431,
+        0.431,
+        0.431,
+        0.431
+      ],
+      "observed_pct": [
+        100.0,
+        0.325,
+        0.649,
+        0.325
+      ]
+    },
+    {
+      "cohort": "Mar 22 - Mar 28",
+      "weeks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "predicted_retention_pct": [
+        100.0,
+        0.558,
+        0.373,
+        0.373,
+        0.373,
+        0.373,
+        0.373,
+        0.373,
+        0.373,
+        0.373,
+        0.373,
+        0.373,
+        0.373
+      ],
+      "observed_pct": [
+        100.0,
+        0.56,
+        0.373
+      ]
+    }
+  ],
+  "average_fit_mean": {
+    "A_pct": 99.567,
+    "tau_weeks": 0.152,
+    "B_pct": 0.433
+  },
+  "average_fit_median": {
+    "A_pct": 99.584,
+    "tau_weeks": 0.164,
+    "B_pct": 0.416
+  },
+  "average_curve_12_weeks": [
+    {
+      "week": 0,
+      "retention_pct": 100.0
+    },
+    {
+      "week": 1,
+      "retention_pct": 0.64
+    },
+    {
+      "week": 2,
+      "retention_pct": 0.417
+    },
+    {
+      "week": 3,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 4,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 5,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 6,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 7,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 8,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 9,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 10,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 11,
+      "retention_pct": 0.416
+    },
+    {
+      "week": 12,
+      "retention_pct": 0.416
+    }
+  ]
+}
