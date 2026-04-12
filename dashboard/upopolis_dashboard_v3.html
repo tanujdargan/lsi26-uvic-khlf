@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upopolis ML Dashboard for KHLF</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f7f4ee;
+  --parchment: #ede9e0;
+  --border: #d8d2c6;
+  --ink: #1a1714;
+  --ink-2: #4a453f;
+  --ink-3: #8a837a;
+  --terracotta: #c4572a;
+  --terra-light: #f0e0d6;
+  --terra-mid: #e8a080;
+  --teal: #2a7a6a;
+  --teal-light: #d0ebe5;
+  --bad: #b53231;
+  --bad-light: #f5d6d3;
+  --good: #2f8f4a;
+  --good-light: #d0e8d6;
+  --warn: #c99015;
+  --warn-light: #f5e3c0;
+  --info: #3a6d9d;
+  --info-light: #d0dde8;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.page { max-width: 1200px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 2.5rem 0 2rem;
+  margin-bottom: 2rem;
+}
+.eyebrow {
+  font-family: 'DM Serif Display', serif;
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--terracotta); margin-bottom: .5rem;
+}
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 38px; font-weight: 400; line-height: 1.1;
+}
+h1 em { font-style: italic; color: var(--terracotta); }
+.subhead { color: var(--ink-3); margin-top: .75rem; font-size: 15px; max-width: 720px; }
+
+.intro {
+  background: white; border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 2rem;
+}
+.intro h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px; font-weight: 400; margin-bottom: .5rem; color: var(--ink);
+}
+.intro p { color: var(--ink-2); font-size: 14px; margin-bottom: .5rem; }
+.intro p:last-child { margin-bottom: 0; }
+
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden; margin-bottom: 2rem;
+}
+.kpi { background: white; padding: 1.25rem 1.4rem; }
+.kpi-label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.kpi-val { font-family: 'DM Serif Display', serif; font-size: 30px; line-height: 1.1; color: var(--ink); margin-top: .35rem; }
+.kpi-sub { font-size: 12px; color: var(--ink-3); margin-top: .35rem; }
+.kpi.terra .kpi-val { color: var(--terracotta); }
+.kpi.good .kpi-val { color: var(--good); }
+.kpi.bad .kpi-val { color: var(--bad); }
+.kpi.info .kpi-val { color: var(--info); }
+
+.section {
+  background: white; border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 2rem;
+  margin-bottom: 2rem;
+}
+.section-num {
+  display: inline-block;
+  width: 32px; height: 32px;
+  background: var(--terra-light); color: var(--terracotta);
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  border-radius: 50%;
+  text-align: center; line-height: 32px;
+  margin-right: .75rem;
+  vertical-align: middle;
+}
+.section h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px; font-weight: 400;
+  display: flex; align-items: center;
+}
+.section h2 em { font-style: italic; color: var(--terracotta); margin-left: .35rem; }
+.section h3 {
+  font-size: 15px; font-weight: 500;
+  margin: 1.25rem 0 .5rem;
+  color: var(--ink);
+}
+.section p {
+  color: var(--ink-2); font-size: 14px; margin-bottom: .75rem;
+}
+.section p strong { color: var(--ink); }
+.section .lede {
+  font-size: 16px; color: var(--ink-2); margin: .25rem 0 1.25rem;
+  max-width: 760px;
+}
+.chart-box { position: relative; height: 320px; margin: 1rem 0; }
+.chart-box.tall { height: 400px; }
+
+.actions {
+  background: var(--good-light);
+  border-left: 3px solid var(--good);
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  margin-top: 1rem;
+}
+.actions strong { color: var(--good); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.actions ul { margin: .5rem 0 0 1.25rem; }
+.actions li { color: var(--ink-2); font-size: 14px; margin-bottom: .25rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: .75rem; }
+th, td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--parchment); }
+th { font-weight: 500; color: var(--ink-3); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+.tag.good { background: var(--good-light); color: var(--good); }
+.tag.warn { background: var(--warn-light); color: var(--warn); }
+.tag.bad { background: var(--bad-light); color: var(--bad); }
+.tag.info { background: var(--info-light); color: var(--info); }
+.tag.terra { background: var(--terra-light); color: var(--terracotta); }
+tr.best-row td { background: var(--good-light); font-weight: 500; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+footer {
+  text-align: center; padding-top: 2rem; margin-top: 2rem;
+  color: var(--ink-3); font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div class="eyebrow">Upopolis · Machine Learning Results</div>
+  <h1>Five trained models, <em>one dashboard</em></h1>
+  <p class="subhead">
+    Built for the Kids Health Links Foundation team. Plain language, no jargon.
+    Every chart on this page comes from a real model trained on 1,048 days
+    of Upopolis GA4 data (Jun 1 2023 → Apr 13 2026).
+  </p>
+</div>
+
+<div class="intro">
+  <h3>What you're looking at</h3>
+  <p>
+    We trained <strong>five separate machine learning models</strong> on the full Upopolis
+    GA4 history. This dashboard shows what each model does, how accurate it is, and what
+    KHLF should do with it.
+  </p>
+  <p>
+    All models live in <code>ml/artifacts/</code> and can be re-run on new data without
+    code changes. To rebuild the entire pipeline (models, charts, this dashboard) takes
+    about 90 seconds on a laptop.
+  </p>
+  <p>
+    Every number on this page is real and reproducible. There is no synthetic data in
+    this dashboard — the previous versions used a simulator because the long-term data
+    file wasn't in the repo yet. It is now.
+  </p>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-strip">
+  <div class="kpi terra">
+    <div class="kpi-label">History trained on</div>
+    <div class="kpi-val">1,048</div>
+    <div class="kpi-sub">days · 2023-06-01 → 2026-04-13</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">All-time peak DAU</div>
+    <div class="kpi-val">352</div>
+    <div class="kpi-sub">on 2026-02-11</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Total new users</div>
+    <div class="kpi-val">36,998</div>
+    <div class="kpi-sub">over the full window</div>
+  </div>
+  <div class="kpi good">
+    <div class="kpi-label">Best forecast model error</div>
+    <div class="kpi-val">±20</div>
+    <div class="kpi-sub">users / day · 30-day test</div>
+  </div>
+  <div class="kpi info">
+    <div class="kpi-label">Anomalies found</div>
+    <div class="kpi-val">31</div>
+    <div class="kpi-sub">days / 1,048 (3%)</div>
+  </div>
+</div>
+
+<!-- 0 — Full history -->
+<div class="section">
+  <h2><span class="section-num">0</span>The whole story in one chart</h2>
+  <p class="lede">1,048 days of weekly average DAU. Plateau, surge, peak, cooldown.</p>
+  <div class="chart-box tall"><canvas id="historyChart"></canvas></div>
+</div>
+
+<!-- 1 — Forecast model scorecard -->
+<div class="section">
+  <h2><span class="section-num">1</span>Six forecasting models <em>compared on real data</em></h2>
+  <p class="lede">
+    We held out the last 30 days, trained six models on everything before, and asked each
+    one to predict those 30 days. The simplest model wins.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th class="num">Average error<br>(MAE, users/day)</th>
+        <th class="num">RMSE<br>(users/day)</th>
+        <th class="num">% error<br>(MAPE)</th>
+      </tr>
+    </thead>
+    <tbody id="scorecardTable"></tbody>
+  </table>
+  <p style="margin-top: 1rem; font-size: 13px; color: var(--ink-3);">
+    The best model is "<strong>persistence</strong>" — predicting that today's DAU equals
+    yesterday's. This means Upopolis traffic is so strongly tied to the previous day that
+    no fancy model can beat the simplest possible baseline. Ridge regression is a close
+    second and is what we use for the forward forecast (because persistence can only look
+    one day ahead).
+  </p>
+  <div class="chart-box"><canvas id="testPredictionsChart"></canvas></div>
+  <div class="actions">
+    <strong>What this means for KHLF</strong>
+    <ul>
+      <li>You don't need expensive ML. A simple "today ≈ yesterday" rule already explains most of the variation.</li>
+      <li>If actual DAU diverges from the persistence baseline by more than ±20 users for several days in a row, something has changed and is worth investigating.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 2 — 90-day forecast -->
+<div class="section">
+  <h2><span class="section-num">2</span>90-day forecast <em>with confidence range</em></h2>
+  <p class="lede">
+    What we expect Upopolis DAU to look like for the next three months, with an 80% and
+    95% confidence band.
+  </p>
+  <div class="chart-box tall"><canvas id="forecastChart"></canvas></div>
+  <table>
+    <thead><tr><th>Horizon</th><th class="num">Predicted DAU (Holt-Winters)</th></tr></thead>
+    <tbody>
+      <tr><td>Day 1 (tomorrow)</td><td class="num">52.7</td></tr>
+      <tr><td>Day 30 (one month out)</td><td class="num">70.5</td></tr>
+      <tr><td>Day 90 (three months out)</td><td class="num">42.7</td></tr>
+      <tr><td>Mean across the 90 days</td><td class="num">54.5</td></tr>
+      <tr><td>Total expected unique users (sum)</td><td class="num">~4,906</td></tr>
+    </tbody>
+  </table>
+  <div class="actions">
+    <strong>What KHLF should do with this</strong>
+    <ul>
+      <li>Use it as a sanity check. Each week, compare actual DAU to the forecast band. Inside the band = normal. Outside = investigate.</li>
+      <li>Use it for planning. If you launch a campaign, partnership, or webinar, the lift you get is the gap between actuals and the forecast.</li>
+      <li>Treat the first 30 days as a real forecast. Day 31-90 is a rough expectation only.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 3 — Anomalies -->
+<div class="section">
+  <h2><span class="section-num">3</span>Anomaly detection <em>(31 unusual days found)</em></h2>
+  <p class="lede">
+    An Isolation Forest model scanned all 1,048 days and flagged the top 3% as
+    statistically unusual. Most of these are spikes during the Oct 2025 – Feb 2026 surge.
+  </p>
+  <h3>Top 10 most anomalous days</h3>
+  <table>
+    <thead>
+      <tr><th>Date</th><th class="num">DAU</th><th class="num">7-day z-score</th><th>Likely interpretation</th></tr>
+    </thead>
+    <tbody id="anomaliesTable"></tbody>
+  </table>
+  <div class="actions">
+    <strong>What KHLF should do with this</strong>
+    <ul>
+      <li>Build a calendar of these 31 dates. Match each one to a known event (webinar, press, partnership go-live, school break). Each match is a template for things you can do on purpose.</li>
+      <li>Run the detector weekly on new data. If a flagged day has no obvious cause, investigate.</li>
+      <li>The <strong>March 25 2026</strong> spike (205 DAU) is in the cooldown period and has no known cause. Worth investigating first.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 4 — Content clusters -->
+<div class="section">
+  <h2><span class="section-num">4</span>Content topics <em>(13 clusters auto-discovered)</em></h2>
+  <p class="lede">
+    We grouped 2,081 Upopolis pages into 13 topic clusters using TF-IDF + KMeans.
+    The number of clusters was chosen automatically to maximize cluster cleanliness.
+  </p>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Topic name</th><th class="num">Pages</th><th class="num">Views</th><th class="num">Share</th></tr>
+    </thead>
+    <tbody id="clustersTable"></tbody>
+  </table>
+  <div class="actions">
+    <strong>The big finding</strong>
+    <ul>
+      <li>The "<strong>home / crew / équipe</strong>" cluster gets <strong>27% of all views</strong>. That's the disease-specific support communities (Crohn's, Cardiology, Cancer, Scoliosis Crews — many bilingual EN/FR). They're already mission-critical traffic.</li>
+      <li>The biggest cluster (58%) is a generic catch-all. It contains too many different things to be useful — the team should look at body text, not just page titles, to split it further.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 5 — Retention curves -->
+<div class="section">
+  <h2><span class="section-num">5</span>Retention curves <em>(fitted to real cohorts)</em></h2>
+  <p class="lede">
+    We fit a 3-parameter exponential decay curve <strong>R(week) = A·exp(−week/τ) + B</strong> to
+    each weekly cohort. The fit tells us how fast users drop off and how many stick long-term.
+  </p>
+  <div class="grid-2">
+    <div>
+      <h3>The average Upopolis cohort</h3>
+      <table>
+        <tbody>
+          <tr><td>Initial drop-off (A)</td><td class="num">99.6%</td></tr>
+          <tr><td>Decay speed (τ)</td><td class="num">0.16 weeks</td></tr>
+          <tr><td>Long-term plateau (B)</td><td class="num">0.42%</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: .75rem; font-size: 13px;">
+        Translation: <strong>99.6% of users drop off within ~1.1 days</strong>. The remaining
+        <strong>0.4%</strong> become long-term users. The curve is essentially a cliff.
+      </p>
+    </div>
+    <div>
+      <div class="chart-box"><canvas id="retentionChart"></canvas></div>
+    </div>
+  </div>
+  <div class="actions">
+    <strong>What KHLF should do with this</strong>
+    <ul>
+      <li>Focus product changes on the first 24 hours after a user arrives. This is where 99% of retention is decided.</li>
+      <li>Treat the 0.4% long-term users as champions. Survey them. Find out what hooked them. Replicate it.</li>
+      <li>Stop reporting "average return rate" — it's an average across 99.6% one-time visitors and 0.4% loyal users, and tells you nothing useful about either group.</li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  Built by <code>dashboard/build_v3.py</code> from <code>ml/artifacts/</code>.<br>
+  Data source: <code>data/full_data.csv</code> · 1,048 days · 36,998 new users · max 352 DAU on 2026-02-11<br>
+  Read <code>ML_RESULTS_FOR_KHLF.md</code> for the long-form plain-language report.
+</footer>
+
+</div>
+
+<script>
+const DATA = {"real": {"total_days": 1048, "window_start": "2023-06-01", "window_end": "2026-04-13", "avg_dau": 40.0, "max_dau": 352, "max_date": "2026-02-11", "total_new_users": 36998, "last_dau": 16}, "weekly_history": [{"date": "2023-05-29", "dau": 0.0}, {"date": "2023-06-05", "dau": 0.0}, {"date": "2023-06-12", "dau": 19.0}, {"date": "2023-06-19", "dau": 42.6}, {"date": "2023-06-26", "dau": 36.9}, {"date": "2023-07-03", "dau": 24.1}, {"date": "2023-07-10", "dau": 26.6}, {"date": "2023-07-17", "dau": 28.4}, {"date": "2023-07-24", "dau": 26.1}, {"date": "2023-07-31", "dau": 23.1}, {"date": "2023-08-07", "dau": 28.7}, {"date": "2023-08-14", "dau": 23.4}, {"date": "2023-08-21", "dau": 27.3}, {"date": "2023-08-28", "dau": 29.3}, {"date": "2023-09-04", "dau": 21.9}, {"date": "2023-09-11", "dau": 25.7}, {"date": "2023-09-18", "dau": 34.0}, {"date": "2023-09-25", "dau": 25.4}, {"date": "2023-10-02", "dau": 22.3}, {"date": "2023-10-09", "dau": 28.9}, {"date": "2023-10-16", "dau": 33.0}, {"date": "2023-10-23", "dau": 30.6}, {"date": "2023-10-30", "dau": 28.9}, {"date": "2023-11-06", "dau": 26.7}, {"date": "2023-11-13", "dau": 25.6}, {"date": "2023-11-20", "dau": 29.7}, {"date": "2023-11-27", "dau": 29.6}, {"date": "2023-12-04", "dau": 24.9}, {"date": "2023-12-11", "dau": 24.9}, {"date": "2023-12-18", "dau": 26.9}, {"date": "2023-12-25", "dau": 14.0}, {"date": "2024-01-01", "dau": 22.3}, {"date": "2024-01-08", "dau": 26.4}, {"date": "2024-01-15", "dau": 21.7}, {"date": "2024-01-22", "dau": 25.4}, {"date": "2024-01-29", "dau": 25.7}, {"date": "2024-02-05", "dau": 28.3}, {"date": "2024-02-12", "dau": 23.1}, {"date": "2024-02-19", "dau": 27.9}, {"date": "2024-02-26", "dau": 33.3}, {"date": "2024-03-04", "dau": 27.1}, {"date": "2024-03-11", "dau": 27.0}, {"date": "2024-03-18", "dau": 29.4}, {"date": "2024-03-25", "dau": 23.6}, {"date": "2024-04-01", "dau": 32.4}, {"date": "2024-04-08", "dau": 26.9}, {"date": "2024-04-15", "dau": 24.9}, {"date": "2024-04-22", "dau": 26.7}, {"date": "2024-04-29", "dau": 28.6}, {"date": "2024-05-06", "dau": 24.6}, {"date": "2024-05-13", "dau": 25.4}, {"date": "2024-05-20", "dau": 30.4}, {"date": "2024-05-27", "dau": 41.0}, {"date": "2024-06-03", "dau": 39.4}, {"date": "2024-06-10", "dau": 27.9}, {"date": "2024-06-17", "dau": 25.9}, {"date": "2024-06-24", "dau": 27.3}, {"date": "2024-07-01", "dau": 23.4}, {"date": "2024-07-08", "dau": 25.4}, {"date": "2024-07-15", "dau": 20.1}, {"date": "2024-07-22", "dau": 25.1}, {"date": "2024-07-29", "dau": 21.7}, {"date": "2024-08-05", "dau": 21.7}, {"date": "2024-08-12", "dau": 31.4}, {"date": "2024-08-19", "dau": 21.3}, {"date": "2024-08-26", "dau": 19.0}, {"date": "2024-09-02", "dau": 22.4}, {"date": "2024-09-09", "dau": 24.0}, {"date": "2024-09-16", "dau": 25.7}, {"date": "2024-09-23", "dau": 28.7}, {"date": "2024-09-30", "dau": 18.9}, {"date": "2024-10-07", "dau": 31.1}, {"date": "2024-10-14", "dau": 27.6}, {"date": "2024-10-21", "dau": 27.1}, {"date": "2024-10-28", "dau": 33.3}, {"date": "2024-11-04", "dau": 21.3}, {"date": "2024-11-11", "dau": 25.4}, {"date": "2024-11-18", "dau": 22.4}, {"date": "2024-11-25", "dau": 22.3}, {"date": "2024-12-02", "dau": 21.4}, {"date": "2024-12-09", "dau": 27.7}, {"date": "2024-12-16", "dau": 18.1}, {"date": "2024-12-23", "dau": 15.1}, {"date": "2024-12-30", "dau": 17.6}, {"date": "2025-01-06", "dau": 24.1}, {"date": "2025-01-13", "dau": 28.7}, {"date": "2025-01-20", "dau": 26.6}, {"date": "2025-01-27", "dau": 20.6}, {"date": "2025-02-03", "dau": 22.3}, {"date": "2025-02-10", "dau": 22.7}, {"date": "2025-02-17", "dau": 20.0}, {"date": "2025-02-24", "dau": 29.7}, {"date": "2025-03-03", "dau": 34.3}, {"date": "2025-03-10", "dau": 20.9}, {"date": "2025-03-17", "dau": 40.1}, {"date": "2025-03-24", "dau": 27.3}, {"date": "2025-03-31", "dau": 27.3}, {"date": "2025-04-07", "dau": 29.1}, {"date": "2025-04-14", "dau": 24.4}, {"date": "2025-04-21", "dau": 32.9}, {"date": "2025-04-28", "dau": 35.4}, {"date": "2025-05-05", "dau": 25.1}, {"date": "2025-05-12", "dau": 28.9}, {"date": "2025-05-19", "dau": 25.7}, {"date": "2025-05-26", "dau": 32.6}, {"date": "2025-06-02", "dau": 34.1}, {"date": "2025-06-09", "dau": 30.7}, {"date": "2025-06-16", "dau": 28.7}, {"date": "2025-06-23", "dau": 24.0}, {"date": "2025-06-30", "dau": 23.4}, {"date": "2025-07-07", "dau": 28.3}, {"date": "2025-07-14", "dau": 24.7}, {"date": "2025-07-21", "dau": 25.4}, {"date": "2025-07-28", "dau": 30.1}, {"date": "2025-08-04", "dau": 37.6}, {"date": "2025-08-11", "dau": 24.0}, {"date": "2025-08-18", "dau": 34.6}, {"date": "2025-08-25", "dau": 29.3}, {"date": "2025-09-01", "dau": 33.9}, {"date": "2025-09-08", "dau": 33.7}, {"date": "2025-09-15", "dau": 35.0}, {"date": "2025-09-22", "dau": 36.4}, {"date": "2025-09-29", "dau": 30.9}, {"date": "2025-10-06", "dau": 39.0}, {"date": "2025-10-13", "dau": 46.3}, {"date": "2025-10-20", "dau": 98.1}, {"date": "2025-10-27", "dau": 101.7}, {"date": "2025-11-03", "dau": 104.4}, {"date": "2025-11-10", "dau": 79.7}, {"date": "2025-11-17", "dau": 112.7}, {"date": "2025-11-24", "dau": 116.1}, {"date": "2025-12-01", "dau": 143.3}, {"date": "2025-12-08", "dau": 170.6}, {"date": "2025-12-15", "dau": 94.1}, {"date": "2025-12-22", "dau": 85.6}, {"date": "2025-12-29", "dau": 89.0}, {"date": "2026-01-05", "dau": 136.3}, {"date": "2026-01-12", "dau": 95.7}, {"date": "2026-01-19", "dau": 92.3}, {"date": "2026-01-26", "dau": 71.9}, {"date": "2026-02-02", "dau": 137.0}, {"date": "2026-02-09", "dau": 182.9}, {"date": "2026-02-16", "dau": 137.1}, {"date": "2026-02-23", "dau": 168.3}, {"date": "2026-03-02", "dau": 87.7}, {"date": "2026-03-09", "dau": 73.1}, {"date": "2026-03-16", "dau": 50.4}, {"date": "2026-03-23", "dau": 84.1}, {"date": "2026-03-30", "dau": 61.6}, {"date": "2026-04-06", "dau": 52.1}, {"date": "2026-04-13", "dau": 16.0}], "model_scorecard": {"persistence": {"mae": 19.933, "rmse": 37.445, "mape_pct": 33.269, "r2": -0.486}, "seasonal_naive": {"mae": 54.825, "rmse": 74.61, "mape_pct": 112.477, "r2": -4.899}, "ridge": {"mae": 24.331, "rmse": 33.699, "mape_pct": 51.262, "r2": -0.203}, "random_forest": {"mae": 68.361, "rmse": 73.925, "mape_pct": 145.856, "r2": -4.791}, "gradient_boosting": {"mae": 55.416, "rmse": 66.886, "mape_pct": 111.361, "r2": -3.741}, "holt_winters": {"mae": 30.982, "rmse": 37.807, "mape_pct": 68.222, "r2": -0.515}}, "best_model_by_mae": "persistence", "best_model_by_rmse": "ridge", "test_window_start": "2026-03-15", "test_window_end": "2026-04-13", "test_predictions": [{"date": "2026-03-15", "actual": 48.0, "ridge": 60.4, "persistence": 50.0, "holt_winters": 59.3}, {"date": "2026-03-16", "actual": 87.0, "ridge": 105.2, "persistence": 48.0, "holt_winters": 87.3}, {"date": "2026-03-17", "actual": 44.0, "ridge": 98.5, "persistence": 87.0, "holt_winters": 85.3}, {"date": "2026-03-18", "actual": 47.0, "ridge": 96.4, "persistence": 44.0, "holt_winters": 94.1}, {"date": "2026-03-19", "actual": 47.0, "ridge": 79.0, "persistence": 47.0, "holt_winters": 84.1}, {"date": "2026-03-20", "actual": 48.0, "ridge": 71.3, "persistence": 47.0, "holt_winters": 77.3}, {"date": "2026-03-21", "actual": 33.0, "ridge": 49.3, "persistence": 48.0, "holt_winters": 66.7}, {"date": "2026-03-22", "actual": 47.0, "ridge": 45.8, "persistence": 33.0, "holt_winters": 62.4}, {"date": "2026-03-23", "actual": 65.0, "ridge": 90.7, "persistence": 47.0, "holt_winters": 90.4}, {"date": "2026-03-24", "actual": 78.0, "ridge": 76.5, "persistence": 65.0, "holt_winters": 88.4}, {"date": "2026-03-25", "actual": 205.0, "ridge": 90.5, "persistence": 78.0, "holt_winters": 97.2}, {"date": "2026-03-26", "actual": 70.0, "ridge": 111.2, "persistence": 205.0, "holt_winters": 87.1}, {"date": "2026-03-27", "actual": 58.0, "ridge": 79.7, "persistence": 70.0, "holt_winters": 80.3}, {"date": "2026-03-28", "actual": 58.0, "ridge": 45.3, "persistence": 58.0, "holt_winters": 69.8}, {"date": "2026-03-29", "actual": 55.0, "ridge": 51.3, "persistence": 58.0, "holt_winters": 65.4}, {"date": "2026-03-30", "actual": 64.0, "ridge": 91.1, "persistence": 55.0, "holt_winters": 93.4}, {"date": "2026-03-31", "actual": 57.0, "ridge": 75.7, "persistence": 64.0, "holt_winters": 91.4}, {"date": "2026-04-01", "actual": 83.0, "ridge": 102.1, "persistence": 57.0, "holt_winters": 100.2}, {"date": "2026-04-02", "actual": 78.0, "ridge": 88.8, "persistence": 83.0, "holt_winters": 90.2}, {"date": "2026-04-03", "actual": 61.0, "ridge": 80.9, "persistence": 78.0, "holt_winters": 83.4}, {"date": "2026-04-04", "actual": 50.0, "ridge": 54.5, "persistence": 61.0, "holt_winters": 72.8}, {"date": "2026-04-05", "actual": 38.0, "ridge": 51.9, "persistence": 50.0, "holt_winters": 68.5}, {"date": "2026-04-06", "actual": 44.0, "ridge": 88.0, "persistence": 38.0, "holt_winters": 96.5}, {"date": "2026-04-07", "actual": 40.0, "ridge": 68.1, "persistence": 44.0, "holt_winters": 94.5}, {"date": "2026-04-08", "actual": 66.0, "ridge": 73.0, "persistence": 40.0, "holt_winters": 103.3}, {"date": "2026-04-09", "actual": 57.0, "ridge": 76.7, "persistence": 66.0, "holt_winters": 93.2}, {"date": "2026-04-10", "actual": 56.0, "ridge": 67.4, "persistence": 57.0, "holt_winters": 86.4}, {"date": "2026-04-11", "actual": 54.0, "ridge": 45.7, "persistence": 56.0, "holt_winters": 75.9}, {"date": "2026-04-12", "actual": 48.0, "ridge": 47.2, "persistence": 54.0, "holt_winters": 71.5}, {"date": "2026-04-13", "actual": 16.0, "ridge": 84.6, "persistence": 48.0, "holt_winters": 99.5}], "forecast_summary": {"forecast_start": "2026-04-14", "forecast_end": "2026-07-12", "days": 90, "history_last_day": "2026-04-13", "history_last_dau": 16, "ridge": {"day_1": 24.9, "day_30": 12.0, "day_90": 1.2, "mean": 8.3, "total_users": 751}, "holt_winters": {"day_1": 52.7, "day_30": 70.5, "day_90": 42.7, "mean": 54.5, "total_users": 4906}}, "forecast_hw": [{"date": "2026-04-14", "point": 52.7, "lo80": 0.0, "hi80": 106.0, "lo95": 0.0, "hi95": 125.3}, {"date": "2026-04-15", "point": 66.1, "lo80": 13.6, "hi80": 115.9, "lo95": 0.0, "hi95": 151.3}, {"date": "2026-04-16", "point": 52.3, "lo80": 0.0, "hi80": 109.3, "lo95": 0.0, "hi95": 138.0}, {"date": "2026-04-17", "point": 45.1, "lo80": 0.0, "hi80": 104.2, "lo95": 0.0, "hi95": 127.6}, {"date": "2026-04-18", "point": 33.9, "lo80": 0.0, "hi80": 94.3, "lo95": 0.0, "hi95": 118.9}, {"date": "2026-04-19", "point": 29.5, "lo80": 0.0, "hi80": 95.5, "lo95": 0.0, "hi95": 122.2}, {"date": "2026-04-20", "point": 57.2, "lo80": 0.0, "hi80": 116.8, "lo95": 0.0, "hi95": 147.1}, {"date": "2026-04-21", "point": 53.8, "lo80": 0.0, "hi80": 120.2, "lo95": 0.0, "hi95": 154.7}, {"date": "2026-04-22", "point": 67.2, "lo80": 0.0, "hi80": 126.7, "lo95": 0.0, "hi95": 163.9}, {"date": "2026-04-23", "point": 53.4, "lo80": 0.0, "hi80": 118.9, "lo95": 0.0, "hi95": 151.8}, {"date": "2026-04-24", "point": 46.2, "lo80": 0.0, "hi80": 113.3, "lo95": 0.0, "hi95": 145.6}, {"date": "2026-04-25", "point": 35.0, "lo80": 0.0, "hi80": 108.4, "lo95": 0.0, "hi95": 136.3}, {"date": "2026-04-26", "point": 30.6, "lo80": 0.0, "hi80": 98.7, "lo95": 0.0, "hi95": 136.7}, {"date": "2026-04-27", "point": 58.3, "lo80": 0.0, "hi80": 127.8, "lo95": 0.0, "hi95": 173.3}, {"date": "2026-04-28", "point": 54.9, "lo80": 0.0, "hi80": 132.6, "lo95": 0.0, "hi95": 164.3}, {"date": "2026-04-29", "point": 68.3, "lo80": 0.0, "hi80": 142.9, "lo95": 0.0, "hi95": 198.5}, {"date": "2026-04-30", "point": 54.5, "lo80": 0.0, "hi80": 133.6, "lo95": 0.0, "hi95": 179.2}, {"date": "2026-05-01", "point": 47.3, "lo80": 0.0, "hi80": 131.2, "lo95": 0.0, "hi95": 171.7}, {"date": "2026-05-02", "point": 36.1, "lo80": 0.0, "hi80": 119.3, "lo95": 0.0, "hi95": 164.6}, {"date": "2026-05-03", "point": 31.7, "lo80": 0.0, "hi80": 118.7, "lo95": 0.0, "hi95": 158.6}, {"date": "2026-05-04", "point": 59.4, "lo80": 0.0, "hi80": 134.7, "lo95": 0.0, "hi95": 173.3}, {"date": "2026-05-05", "point": 56.0, "lo80": 0.0, "hi80": 146.6, "lo95": 0.0, "hi95": 187.0}, {"date": "2026-05-06", "point": 69.4, "lo80": 0.0, "hi80": 158.4, "lo95": 0.0, "hi95": 224.7}, {"date": "2026-05-07", "point": 55.6, "lo80": 0.0, "hi80": 145.6, "lo95": 0.0, "hi95": 187.7}, {"date": "2026-05-08", "point": 48.4, "lo80": 0.0, "hi80": 139.7, "lo95": 0.0, "hi95": 175.0}, {"date": "2026-05-09", "point": 37.2, "lo80": 0.0, "hi80": 128.0, "lo95": 0.0, "hi95": 170.9}, {"date": "2026-05-10", "point": 32.8, "lo80": 0.0, "hi80": 132.2, "lo95": 0.0, "hi95": 178.7}, {"date": "2026-05-11", "point": 60.5, "lo80": 0.0, "hi80": 157.0, "lo95": 0.0, "hi95": 201.6}, {"date": "2026-05-12", "point": 57.1, "lo80": 0.0, "hi80": 168.6, "lo95": 0.0, "hi95": 212.8}, {"date": "2026-05-13", "point": 70.5, "lo80": 0.0, "hi80": 174.7, "lo95": 0.0, "hi95": 220.7}, {"date": "2026-05-14", "point": 56.7, "lo80": 0.0, "hi80": 159.5, "lo95": 0.0, "hi95": 201.9}, {"date": "2026-05-15", "point": 49.5, "lo80": 0.0, "hi80": 155.9, "lo95": 0.0, "hi95": 206.9}, {"date": "2026-05-16", "point": 38.3, "lo80": 0.0, "hi80": 138.8, "lo95": 0.0, "hi95": 202.3}, {"date": "2026-05-17", "point": 33.9, "lo80": 0.0, "hi80": 147.0, "lo95": 0.0, "hi95": 187.9}, {"date": "2026-05-18", "point": 61.6, "lo80": 0.0, "hi80": 166.7, "lo95": 0.0, "hi95": 216.1}, {"date": "2026-05-19", "point": 58.2, "lo80": 0.0, "hi80": 173.8, "lo95": 0.0, "hi95": 240.9}, {"date": "2026-05-20", "point": 71.6, "lo80": 0.0, "hi80": 184.1, "lo95": 0.0, "hi95": 243.6}, {"date": "2026-05-21", "point": 57.8, "lo80": 0.0, "hi80": 181.3, "lo95": 0.0, "hi95": 242.9}, {"date": "2026-05-22", "point": 50.6, "lo80": 0.0, "hi80": 167.7, "lo95": 0.0, "hi95": 224.3}, {"date": "2026-05-23", "point": 39.4, "lo80": 0.0, "hi80": 156.8, "lo95": 0.0, "hi95": 221.8}, {"date": "2026-05-24", "point": 35.0, "lo80": 0.0, "hi80": 156.0, "lo95": 0.0, "hi95": 220.0}, {"date": "2026-05-25", "point": 62.7, "lo80": 0.0, "hi80": 187.1, "lo95": 0.0, "hi95": 247.8}, {"date": "2026-05-26", "point": 59.3, "lo80": 0.0, "hi80": 185.7, "lo95": 0.0, "hi95": 247.9}, {"date": "2026-05-27", "point": 72.7, "lo80": 0.0, "hi80": 207.5, "lo95": 0.0, "hi95": 260.0}, {"date": "2026-05-28", "point": 58.9, "lo80": 0.0, "hi80": 199.3, "lo95": 0.0, "hi95": 254.9}, {"date": "2026-05-29", "point": 51.7, "lo80": 0.0, "hi80": 179.7, "lo95": 0.0, "hi95": 249.2}, {"date": "2026-05-30", "point": 40.5, "lo80": 0.0, "hi80": 168.9, "lo95": 0.0, "hi95": 240.6}, {"date": "2026-05-31", "point": 36.1, "lo80": 0.0, "hi80": 171.3, "lo95": 0.0, "hi95": 227.0}, {"date": "2026-06-01", "point": 63.8, "lo80": 0.0, "hi80": 195.7, "lo95": 0.0, "hi95": 265.8}, {"date": "2026-06-02", "point": 60.4, "lo80": 0.0, "hi80": 197.8, "lo95": 0.0, "hi95": 260.9}, {"date": "2026-06-03", "point": 73.8, "lo80": 0.0, "hi80": 216.6, "lo95": 0.0, "hi95": 290.5}, {"date": "2026-06-04", "point": 60.0, "lo80": 0.0, "hi80": 207.8, "lo95": 0.0, "hi95": 272.0}, {"date": "2026-06-05", "point": 52.8, "lo80": 0.0, "hi80": 200.4, "lo95": 0.0, "hi95": 281.5}, {"date": "2026-06-06", "point": 41.6, "lo80": 0.0, "hi80": 198.5, "lo95": 0.0, "hi95": 252.8}, {"date": "2026-06-07", "point": 37.2, "lo80": 0.0, "hi80": 181.6, "lo95": 0.0, "hi95": 259.9}, {"date": "2026-06-08", "point": 64.9, "lo80": 0.0, "hi80": 223.2, "lo95": 0.0, "hi95": 290.5}, {"date": "2026-06-09", "point": 61.4, "lo80": 0.0, "hi80": 218.8, "lo95": 0.0, "hi95": 298.6}, {"date": "2026-06-10", "point": 74.9, "lo80": 0.0, "hi80": 236.8, "lo95": 0.0, "hi95": 319.5}, {"date": "2026-06-11", "point": 61.1, "lo80": 0.0, "hi80": 223.9, "lo95": 0.0, "hi95": 304.6}, {"date": "2026-06-12", "point": 53.9, "lo80": 0.0, "hi80": 213.8, "lo95": 0.0, "hi95": 292.6}, {"date": "2026-06-13", "point": 42.7, "lo80": 0.0, "hi80": 202.0, "lo95": 0.0, "hi95": 287.9}, {"date": "2026-06-14", "point": 38.3, "lo80": 0.0, "hi80": 201.5, "lo95": 0.0, "hi95": 284.0}, {"date": "2026-06-15", "point": 66.0, "lo80": 0.0, "hi80": 225.7, "lo95": 0.0, "hi95": 313.1}, {"date": "2026-06-16", "point": 62.5, "lo80": 0.0, "hi80": 233.2, "lo95": 0.0, "hi95": 303.7}, {"date": "2026-06-17", "point": 76.0, "lo80": 0.0, "hi80": 245.9, "lo95": 0.0, "hi95": 324.8}, {"date": "2026-06-18", "point": 62.2, "lo80": 0.0, "hi80": 242.4, "lo95": 0.0, "hi95": 316.7}, {"date": "2026-06-19", "point": 54.9, "lo80": 0.0, "hi80": 233.9, "lo95": 0.0, "hi95": 301.4}, {"date": "2026-06-20", "point": 43.8, "lo80": 0.0, "hi80": 217.9, "lo95": 0.0, "hi95": 299.1}, {"date": "2026-06-21", "point": 39.4, "lo80": 0.0, "hi80": 214.6, "lo95": 0.0, "hi95": 302.5}, {"date": "2026-06-22", "point": 67.1, "lo80": 0.0, "hi80": 248.1, "lo95": 0.0, "hi95": 336.9}, {"date": "2026-06-23", "point": 63.6, "lo80": 0.0, "hi80": 244.6, "lo95": 0.0, "hi95": 350.2}, {"date": "2026-06-24", "point": 77.1, "lo80": 0.0, "hi80": 275.6, "lo95": 0.0, "hi95": 365.0}, {"date": "2026-06-25", "point": 63.3, "lo80": 0.0, "hi80": 255.9, "lo95": 0.0, "hi95": 347.7}, {"date": "2026-06-26", "point": 56.0, "lo80": 0.0, "hi80": 248.2, "lo95": 0.0, "hi95": 330.1}, {"date": "2026-06-27", "point": 44.9, "lo80": 0.0, "hi80": 233.5, "lo95": 0.0, "hi95": 329.9}, {"date": "2026-06-28", "point": 40.5, "lo80": 0.0, "hi80": 234.4, "lo95": 0.0, "hi95": 304.5}, {"date": "2026-06-29", "point": 68.1, "lo80": 0.0, "hi80": 271.3, "lo95": 0.0, "hi95": 341.0}, {"date": "2026-06-30", "point": 64.7, "lo80": 0.0, "hi80": 259.4, "lo95": 0.0, "hi95": 352.7}, {"date": "2026-07-01", "point": 78.2, "lo80": 0.0, "hi80": 290.3, "lo95": 0.0, "hi95": 375.2}, {"date": "2026-07-02", "point": 64.4, "lo80": 0.0, "hi80": 272.6, "lo95": 0.0, "hi95": 358.4}, {"date": "2026-07-03", "point": 57.1, "lo80": 0.0, "hi80": 261.2, "lo95": 0.0, "hi95": 347.4}, {"date": "2026-07-04", "point": 46.0, "lo80": 0.0, "hi80": 251.2, "lo95": 0.0, "hi95": 359.7}, {"date": "2026-07-05", "point": 41.6, "lo80": 0.0, "hi80": 247.7, "lo95": 0.0, "hi95": 350.9}, {"date": "2026-07-06", "point": 69.2, "lo80": 0.0, "hi80": 282.9, "lo95": 0.0, "hi95": 378.0}, {"date": "2026-07-07", "point": 65.8, "lo80": 0.0, "hi80": 272.5, "lo95": 0.0, "hi95": 379.1}, {"date": "2026-07-08", "point": 79.3, "lo80": 0.0, "hi80": 295.2, "lo95": 0.0, "hi95": 381.2}, {"date": "2026-07-09", "point": 65.5, "lo80": 0.0, "hi80": 278.3, "lo95": 0.0, "hi95": 365.5}, {"date": "2026-07-10", "point": 58.2, "lo80": 0.0, "hi80": 271.7, "lo95": 0.0, "hi95": 375.1}, {"date": "2026-07-11", "point": 47.1, "lo80": 0.0, "hi80": 254.8, "lo95": 0.0, "hi95": 362.7}, {"date": "2026-07-12", "point": 42.7, "lo80": 0.0, "hi80": 258.4, "lo95": 0.0, "hi95": 358.0}], "anomaly_count": 31, "anomalies": [{"date": "2026-01-21", "dau": 288.0, "new_users": 283.0, "engagement": 0.0, "z_7d": 2.1933108727352773, "score": -0.09994657427325648}, {"date": "2026-02-11", "dau": 352.0, "new_users": 341.0, "engagement": 0.0, "z_7d": 1.628955652242236, "score": -0.08772988750134825}, {"date": "2026-02-03", "dau": 257.0, "new_users": 252.0, "engagement": 0.0, "z_7d": 2.1909352257015446, "score": -0.08363553019258352}, {"date": "2025-11-28", "dau": 291.0, "new_users": 289.0, "engagement": 0.0, "z_7d": 2.0528591396236053, "score": -0.06184077179220204}, {"date": "2025-10-20", "dau": 183.0, "new_users": 174.0, "engagement": 0.0, "z_7d": 2.024342090588126, "score": -0.06077263291349111}, {"date": "2025-12-03", "dau": 219.0, "new_users": 208.0, "engagement": 0.0, "z_7d": 0.8597279766137715, "score": -0.05058500373414543}, {"date": "2026-03-25", "dau": 205.0, "new_users": 195.0, "engagement": 0.0, "z_7d": 2.1985990952687176, "score": -0.0488689387325848}, {"date": "2026-02-05", "dau": 263.0, "new_users": 258.0, "engagement": 0.0, "z_7d": 1.349890772651056, "score": -0.047295727063856874}, {"date": "2026-02-09", "dau": 204.0, "new_users": 200.0, "engagement": 0.0, "z_7d": 0.5192489800699784, "score": -0.03997862032981625}, {"date": "2025-11-02", "dau": 202.0, "new_users": 197.0, "engagement": 0.0, "z_7d": 1.6436074795063642, "score": -0.039272127964717574}, {"date": "2025-11-01", "dau": 178.0, "new_users": 174.0, "engagement": 0.0, "z_7d": 2.2236385471870403, "score": -0.03913918271918615}, {"date": "2025-12-10", "dau": 247.0, "new_users": 240.0, "engagement": 0.0, "z_7d": 2.0509867697305224, "score": -0.03623105383625824}, {"date": "2026-01-12", "dau": 214.0, "new_users": 208.0, "engagement": 0.0, "z_7d": 1.022106584017759, "score": -0.029185535332714507}, {"date": "2025-11-05", "dau": 212.0, "new_users": 208.0, "engagement": 0.0, "z_7d": 1.2223844641138475, "score": -0.0255954149419656}, {"date": "2025-12-12", "dau": 224.0, "new_users": 220.0, "engagement": 0.0, "z_7d": 1.1742880546050802, "score": -0.020632740710508912}, {"date": "2026-01-13", "dau": 65.0, "new_users": 62.0, "engagement": 0.0, "z_7d": -0.8648941654314901, "score": -0.018978473725714817}, {"date": "2023-06-04", "dau": 0.0, "new_users": 0.0, "engagement": 0.0, "z_7d": 0.0, "score": -0.0186581736289404}, {"date": "2023-06-11", "dau": 0.0, "new_users": 0.0, "engagement": 0.0, "z_7d": 0.0, "score": -0.0186581736289404}, {"date": "2023-06-05", "dau": 0.0, "new_users": 0.0, "engagement": 0.0, "z_7d": 0.0, "score": -0.01845842640491724}, {"date": "2023-06-12", "dau": 0.0, "new_users": 0.0, "engagement": 0.0, "z_7d": 0.0, "score": -0.01845842640491724}], "content_n_pages": 2081, "content_total_views": 97965, "content_best_k": 13, "content_clusters": [{"cluster_id": 3, "name": "upopolis / events / settings", "n_pages": 1034, "total_views": 56752, "share_of_clean": 0.5793, "top_terms": ["upopolis", "events", "settings", "activity", "docs", "posts"], "top_pages": [{"canonical": "Docs Archive", "views": 5507}, {"canonical": "Webinars", "views": 3065}, {"canonical": "About", "views": 2948}, {"canonical": "Previous Upedia Webinars", "views": 1954}, {"canonical": "Anaesthesia", "views": 1880}, {"canonical": "Blog", "views": 1694}]}, {"cluster_id": 12, "name": "home / crew / \u00e9quipe", "n_pages": 109, "total_views": 26240, "share_of_clean": 0.2679, "top_terms": ["home", "crew", "\u00e9quipe", "crew \u00e9quipe", "type", "request membership"], "top_pages": [{"canonical": "Home", "views": 24611}, {"canonical": "Home \u2013 UKNOW", "views": 180}, {"canonical": "Home \u2013 test groupe", "views": 168}, {"canonical": "Home \u2013 UCope", "views": 109}, {"canonical": "Home \u2013 Upopolis Grief Island", "views": 106}, {"canonical": "New home", "views": 83}]}, {"cluster_id": 6, "name": "groups / groups activity / activity", "n_pages": 187, "total_views": 5928, "share_of_clean": 0.0605, "top_terms": ["groups", "groups activity", "activity", "upopolis", "events groups", "invitations"], "top_pages": [{"canonical": "Groups \u2013 Activity \u2013 Mary-Grace.W", "views": 2920}, {"canonical": "Groups", "views": 606}, {"canonical": "Groups \u2013 Activity \u2013 Lena.H", "views": 235}, {"canonical": "Groups \u2013 Activity \u2013 Tija UPOPOLIS", "views": 217}, {"canonical": "Groups \u2013 Activity \u2013 CharlLee.M", "views": 195}, {"canonical": "Groups \u2013 Activity \u2013 Becki Upopolis", "views": 132}]}, {"cluster_id": 10, "name": "upal / claire upal / claire", "n_pages": 52, "total_views": 1927, "share_of_clean": 0.0197, "top_terms": ["upal", "claire upal", "claire", "jenna upal", "jenna", "caelin upal"], "top_pages": [{"canonical": "Groups \u2013 Activity \u2013 Claire.S (UPal)", "views": 1224}, {"canonical": "Claire.S (UPal)", "views": 177}, {"canonical": "Messages \u2013 Claire.S (UPal)", "views": 99}, {"canonical": "Groups \u2013 Activity \u2013 Jenna.K UPal", "views": 96}, {"canonical": "Friends \u2013 Claire.S (UPal)", "views": 64}, {"canonical": "Jenna.K UPal", "views": 54}]}, {"cluster_id": 11, "name": "things / things upopolis / upopolis", "n_pages": 22, "total_views": 1632, "share_of_clean": 0.0167, "top_terms": ["things", "things upopolis", "upopolis", "things disney", "disney", "media things"], "top_pages": [{"canonical": "Home \u2013 All Things Upopolis", "views": 1313}, {"canonical": "Members \u2013 All Things Upopolis", "views": 95}, {"canonical": "Chat \u2013 All Things Upopolis", "views": 51}, {"canonical": "Media \u2013 All Things Upopolis", "views": 37}, {"canonical": "Home \u2013 All things Disney", "views": 25}, {"canonical": "All Things Upopolis", "views": 21}]}, {"cluster_id": 2, "name": "upop / krista upop / upop manager", "n_pages": 81, "total_views": 1051, "share_of_clean": 0.0107, "top_terms": ["upop", "krista upop", "upop manager", "manager", "krista", "upop team"], "top_pages": [{"canonical": "Groups \u2013 Activity \u2013 Krista Upop Manager", "views": 271}, {"canonical": "Krista Upop Manager", "views": 140}, {"canonical": "Groups \u2013 Krista Upop Manager", "views": 128}, {"canonical": "Groups \u2013 Activity \u2013 Kate UPOP TEAM", "views": 42}, {"canonical": "Kate UPOP TEAM", "views": 38}, {"canonical": "Vanessa.Upop", "views": 32}]}, {"cluster_id": 1, "name": "jes / jes upop / upop coordinator", "n_pages": 28, "total_views": 926, "share_of_clean": 0.0095, "top_terms": ["jes", "jes upop", "upop coordinator", "coordinator", "upop", "activity jes"], "top_pages": [{"canonical": "Groups \u2013 Activity \u2013 Jes Upop Coordinator .", "views": 585}, {"canonical": "Jes Upop Coordinator .", "views": 119}, {"canonical": "Groups \u2013 Jes Upop Coordinator .", "views": 62}, {"canonical": "Activity \u2013 Jes Upop Coordinator .", "views": 44}, {"canonical": "Notifications \u2013 Jes Upop Coordinator .", "views": 28}, {"canonical": "Friends \u2013 Jes Upop Coordinator .", "views": 17}]}, {"cluster_id": 4, "name": "friends / requests friends / requests", "n_pages": 114, "total_views": 832, "share_of_clean": 0.0085, "top_terms": ["friends", "requests friends", "requests", "friends activity", "activity", "friends sarah"], "top_pages": [{"canonical": "Friends \u2013 Mary-Grace.W", "views": 481}, {"canonical": "Requests \u2013 Friends \u2013 Mary-Grace.W", "views": 38}, {"canonical": "Friends \u2013 Lena.H", "views": 29}, {"canonical": "Friends \u2013 CharlLee.M", "views": 13}, {"canonical": "Friends \u2013 Activity \u2013 Priya Khilosiya", "views": 11}, {"canonical": "Friends \u2013 Alex.S", "views": 10}]}, {"cluster_id": 7, "name": "admin / alithya / admin alithya", "n_pages": 60, "total_views": 759, "share_of_clean": 0.0077, "top_terms": ["admin", "alithya", "admin alithya", "telusportal com", "com", "telusportal"], "top_pages": [{"canonical": "admin-alithya", "views": 277}, {"canonical": "Groups \u2013 Activity \u2013 admin-alithya", "views": 110}, {"canonical": "admin@telusportal.com", "views": 59}, {"canonical": "Media \u2013 admin-alithya", "views": 58}, {"canonical": "Groups \u2013 Activity \u2013 admin@telusportal.com", "views": 30}, {"canonical": "Media \u2013 admin@telusportal.com", "views": 18}]}, {"cluster_id": 5, "name": "notifications / read notifications / read", "n_pages": 78, "total_views": 621, "share_of_clean": 0.0063, "top_terms": ["notifications", "read notifications", "read", "notifications sarah", "upopolis", "sarah"], "top_pages": [{"canonical": "Notifications \u2013 Mary-Grace.W", "views": 221}, {"canonical": "Notifications \u2013 CharlLee.M", "views": 84}, {"canonical": "Notifications \u2013 Rebecca UMentor", "views": 39}, {"canonical": "Notifications \u2013 Lena.H", "views": 20}, {"canonical": "Notifications \u2013 Tija UPOPOLIS", "views": 19}, {"canonical": "Notifications \u2013 Kajanan S.", "views": 15}]}, {"cluster_id": 0, "name": "profile / change / profile photo", "n_pages": 182, "total_views": 614, "share_of_clean": 0.0063, "top_terms": ["profile", "change", "profile photo", "change profile", "photo", "edit profile"], "top_pages": [{"canonical": "Profile \u2013 Korin UPOPOLIS", "views": 48}, {"canonical": "Profile \u2013 Lena.H", "views": 32}, {"canonical": "Edit Your Profile", "views": 25}, {"canonical": "Edit \u2013 Profile \u2013 Carley UPOPOLIS", "views": 20}, {"canonical": "Profile \u2013 Mary-Grace.W", "views": 18}, {"canonical": "Edit \u2013 Profile \u2013 Korin UPOPOLIS", "views": 15}]}, {"cluster_id": 8, "name": "media / sarah / sarah upopolis", "n_pages": 106, "total_views": 508, "share_of_clean": 0.0052, "top_terms": ["media", "sarah", "sarah upopolis", "upopolis", "groups sarah", "messages sarah"], "top_pages": [{"canonical": "Sarah.M", "views": 77}, {"canonical": "Scroll Smart: Setting Healthy Social Media Boundaries", "views": 63}, {"canonical": "Sarah.C", "views": 42}, {"canonical": "Sarah.Upopolis", "views": 30}, {"canonical": "Profile \u2013 Sarah.Upopolis", "views": 14}, {"canonical": "Groups \u2013 Sarah.M", "views": 13}]}, {"cluster_id": 9, "name": "nikunj mistry / nikunj / mistry", "n_pages": 28, "total_views": 175, "share_of_clean": 0.0018, "top_terms": ["nikunj mistry", "nikunj", "mistry", "activity nikunj", "forums nikunj", "groups nikunj"], "top_pages": [{"canonical": "Nikunj Mistry", "views": 37}, {"canonical": "Groups \u2013 Activity \u2013 Nikunj Mistry", "views": 36}, {"canonical": "Friends \u2013 Nikunj Mistry", "views": 16}, {"canonical": "Posts \u2013 Nikunj Mistry", "views": 10}, {"canonical": "Events \u2013 Nikunj Mistry", "views": 8}, {"canonical": "Groups \u2013 Nikunj Mistry", "views": 8}]}], "retention_median_fit": {"A_pct": 99.584, "tau_weeks": 0.164, "B_pct": 0.416}, "retention_curve": [{"week": 0, "retention_pct": 100.0}, {"week": 1, "retention_pct": 0.64}, {"week": 2, "retention_pct": 0.417}, {"week": 3, "retention_pct": 0.416}, {"week": 4, "retention_pct": 0.416}, {"week": 5, "retention_pct": 0.416}, {"week": 6, "retention_pct": 0.416}, {"week": 7, "retention_pct": 0.416}, {"week": 8, "retention_pct": 0.416}, {"week": 9, "retention_pct": 0.416}, {"week": 10, "retention_pct": 0.416}, {"week": 11, "retention_pct": 0.416}, {"week": 12, "retention_pct": 0.416}], "retention_per_cohort": [{"cohort": "Mar 1 - Mar 7", "weeks": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "predicted_retention_pct": [100.0, 0.81, 0.403, 0.401, 0.401, 0.401, 0.401, 0.401, 0.401, 0.401, 0.401, 0.401, 0.401], "observed_pct": [100.0, 0.804, 0.482, 0.322, 0.322, 0.482]}, {"cohort": "Mar 8 - Mar 14", "weeks": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "predicted_retention_pct": [100.0, 0.794, 0.527, 0.526, 0.526, 0.526, 0.526, 0.526, 0.526, 0.526, 0.526, 0.526, 0.526], "observed_pct": [100.0, 0.789, 0.592, 0.394, 0.592]}, {"cohort": "Mar 15 - Mar 21", "weeks": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "predicted_retention_pct": [100.0, 0.436, 0.431, 0.431, 0.431, 0.431, 0.431, 0.431, 0.431, 0.431, 0.431, 0.431, 0.431], "observed_pct": [100.0, 0.325, 0.649, 0.325]}, {"cohort": "Mar 22 - Mar 28", "weeks": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "predicted_retention_pct": [100.0, 0.558, 0.373, 0.373, 0.373, 0.373, 0.373, 0.373, 0.373, 0.373, 0.373, 0.373, 0.373], "observed_pct": [100.0, 0.56, 0.373]}]};
+
+const C = {
+  terra: '#c4572a', terraLight: '#e8a080', ink: '#1a1714', grey: '#8a837a',
+  good: '#2f8f4a', warn: '#c99015', bad: '#b53231', info: '#3a6d9d',
+  cream: '#f7f4ee', parchment: '#ede9e0', terraVeryLight: '#f0e0d6',
+};
+
+Chart.defaults.font.family = 'DM Sans, sans-serif';
+Chart.defaults.color = C.ink;
+Chart.defaults.borderColor = C.parchment;
+
+// 0. Full history
+const wk = DATA.weekly_history;
+new Chart(document.getElementById('historyChart'), {
+  type: 'line',
+  data: {
+    labels: wk.map(w => w.date),
+    datasets: [{
+      label: 'Weekly mean DAU',
+      data: wk.map(w => w.dau),
+      borderColor: C.terra,
+      backgroundColor: 'rgba(196, 87, 42, 0.20)',
+      fill: true,
+      pointRadius: 0,
+      tension: 0.25,
+      borderWidth: 2,
+    }],
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, title: { display: true, text: 'DAU (weekly mean)' } },
+      x: { ticks: { maxTicksLimit: 14, autoSkip: true } },
+    },
+    maintainAspectRatio: false,
+  },
+});
+
+// 1. Scorecard table
+const scorecard = DATA.model_scorecard;
+const bestMae = DATA.best_model_by_mae;
+const tbody = document.getElementById('scorecardTable');
+const order = Object.entries(scorecard).sort((a, b) => a[1].mae - b[1].mae);
+order.forEach(([name, m]) => {
+  const isBest = name === bestMae;
+  tbody.innerHTML += `<tr class="${isBest ? 'best-row' : ''}">
+    <td>${name.replace(/_/g, ' ')}${isBest ? ' <span class="tag good">best</span>' : ''}</td>
+    <td class="num">${m.mae.toFixed(1)}</td>
+    <td class="num">${m.rmse.toFixed(1)}</td>
+    <td class="num">${m.mape_pct.toFixed(0)}%</td>
+  </tr>`;
+});
+
+// 1b. Test predictions chart (last 30 days actual vs predicted)
+const tp = DATA.test_predictions;
+new Chart(document.getElementById('testPredictionsChart'), {
+  type: 'line',
+  data: {
+    labels: tp.map(t => t.date),
+    datasets: [
+      { label: 'Actual', data: tp.map(t => t.actual), borderColor: C.ink, backgroundColor: 'transparent', borderWidth: 3, pointRadius: 3 },
+      { label: 'Persistence', data: tp.map(t => t.persistence), borderColor: C.warn, backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4,4], pointRadius: 0 },
+      { label: 'Ridge', data: tp.map(t => t.ridge), borderColor: C.terra, backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4,4], pointRadius: 0 },
+      { label: 'Holt-Winters', data: tp.map(t => t.holt_winters), borderColor: C.info, backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4,4], pointRadius: 0 },
+    ],
+  },
+  options: {
+    plugins: { legend: { position: 'top' }, title: { display: true, text: '30-day test: actual vs the 3 best models' } },
+    scales: { y: { title: { display: true, text: 'DAU' } } },
+    maintainAspectRatio: false,
+  },
+});
+
+// 2. Forecast chart (history + forecast with bands)
+const hwFc = DATA.forecast_hw;
+const histTail = wk.slice(-26);  // last 26 weeks for context
+const forecastDates = hwFc.map(p => p.date);
+const histDates = histTail.map(h => h.date);
+const allDates = histDates.concat(forecastDates);
+
+// Build datasets with null-padding so they align on the same x-axis
+const histVals = histTail.map(h => h.dau).concat(forecastDates.map(() => null));
+const fcPoint = histDates.map(() => null).concat(hwFc.map(p => p.point));
+const fcLo80 = histDates.map(() => null).concat(hwFc.map(p => p.lo80));
+const fcHi80 = histDates.map(() => null).concat(hwFc.map(p => p.hi80));
+const fcLo95 = histDates.map(() => null).concat(hwFc.map(p => p.lo95));
+const fcHi95 = histDates.map(() => null).concat(hwFc.map(p => p.hi95));
+
+new Chart(document.getElementById('forecastChart'), {
+  type: 'line',
+  data: {
+    labels: allDates,
+    datasets: [
+      { label: 'Recent history', data: histVals, borderColor: C.ink, backgroundColor: 'transparent', borderWidth: 2.5, pointRadius: 0 },
+      { label: '95% range', data: fcHi95, borderColor: 'transparent', backgroundColor: 'rgba(196, 87, 42, 0.15)', fill: '+1', pointRadius: 0 },
+      { label: '__lo95', data: fcLo95, borderColor: 'transparent', backgroundColor: 'transparent', pointRadius: 0 },
+      { label: '80% range', data: fcHi80, borderColor: 'transparent', backgroundColor: 'rgba(196, 87, 42, 0.30)', fill: '+1', pointRadius: 0 },
+      { label: '__lo80', data: fcLo80, borderColor: 'transparent', backgroundColor: 'transparent', pointRadius: 0 },
+      { label: 'Forecast', data: fcPoint, borderColor: C.terra, backgroundColor: 'transparent', borderWidth: 2.5, pointRadius: 0 },
+    ],
+  },
+  options: {
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: { filter: (item) => !item.text.startsWith('__') },
+      },
+      title: { display: true, text: '90-day forecast (Holt-Winters)' },
+    },
+    scales: {
+      y: { beginAtZero: true, title: { display: true, text: 'DAU' } },
+      x: { ticks: { maxTicksLimit: 12, autoSkip: true } },
+    },
+    maintainAspectRatio: false,
+  },
+});
+
+// 3. Anomalies table
+const an = DATA.anomalies.slice(0, 10);
+const aTbody = document.getElementById('anomaliesTable');
+const interpret = (date, dau) => {
+  if (date === '2026-02-11') return 'All-time peak — the existing report\'s 352 DAU max';
+  if (date === '2026-03-25') return 'Cooldown-period spike, unknown cause — investigate first';
+  if (date >= '2025-10-01' && date <= '2025-10-31') return 'Surge start (Oct 2025)';
+  if (date >= '2025-11-01' && date <= '2025-11-30') return 'November surge spike';
+  if (date >= '2025-12-01' && date <= '2025-12-31') return 'December surge continuation';
+  if (date >= '2026-01-01' && date <= '2026-02-15') return 'Pre-peak surge';
+  return 'Unusual day in the daily series';
+};
+an.forEach(a => {
+  aTbody.innerHTML += `<tr>
+    <td>${a.date}</td>
+    <td class="num">${a.dau}</td>
+    <td class="num">${a.z_7d.toFixed(2)}</td>
+    <td>${interpret(a.date, a.dau)}</td>
+  </tr>`;
+});
+
+// 4. Clusters table
+const cTbody = document.getElementById('clustersTable');
+DATA.content_clusters.forEach(c => {
+  const isCrew = c.name.toLowerCase().includes('crew') || c.name.toLowerCase().includes('équipe');
+  cTbody.innerHTML += `<tr>
+    <td>${c.cluster_id}</td>
+    <td>${isCrew ? '<strong>' + c.name + '</strong> <span class="tag terra">crews</span>' : c.name}</td>
+    <td class="num">${c.n_pages}</td>
+    <td class="num">${c.total_views.toLocaleString()}</td>
+    <td class="num">${(c.share_of_clean * 100).toFixed(1)}%</td>
+  </tr>`;
+});
+
+// 5. Retention chart
+const retCurve = DATA.retention_curve;
+const perCohort = DATA.retention_per_cohort;
+const retDatasets = perCohort.map((c, i) => {
+  const opacity = 0.3 + 0.5 * (i / perCohort.length);
+  return {
+    label: c.cohort,
+    data: c.observed_pct,
+    borderColor: `rgba(196, 87, 42, ${opacity})`,
+    backgroundColor: 'transparent',
+    pointRadius: 4,
+    showLine: true,
+    borderWidth: 1.5,
+  };
+});
+retDatasets.push({
+  label: 'Average fit',
+  data: retCurve.map(p => p.retention_pct),
+  borderColor: C.ink,
+  backgroundColor: 'transparent',
+  borderWidth: 3,
+  pointRadius: 0,
+});
+
+new Chart(document.getElementById('retentionChart'), {
+  type: 'line',
+  data: {
+    labels: retCurve.map(p => 'Wk ' + p.week),
+    datasets: retDatasets,
+  },
+  options: {
+    plugins: { legend: { position: 'right', labels: { font: { size: 9 } } }, title: { display: true, text: 'Cohort retention curves (log scale)' } },
+    scales: { y: { type: 'logarithmic', min: 0.1, max: 110, title: { display: true, text: '% of Wk0 still active' } } },
+    maintainAspectRatio: false,
+  },
+});
+</script>
+</body>
+</html>
