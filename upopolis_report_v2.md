@@ -446,9 +446,9 @@ In order of (impact / cost) ratio:
 | Churn model AUC < 0.5 on humans | ml-pipeline | **certain** |
 | Crew communities exist with EN/FR | content-journeys | **certain** |
 | Upopolis Island is a distinct product | content-journeys | **certain** |
-| 1,031-day dataset extends back to Jun 2023 | existing report only | **(unverifiable)** |
-| 352 DAU peak Feb 11 2026 | existing report only | **(unverifiable)** |
-| 36,859 total new users | existing report only | **(unverifiable)** |
+| 1,031-day dataset extends back to Jun 2023 | existing report only | **(unverifiable)** — simulated in `feat/historical-simulation` |
+| 352 DAU peak Feb 11 2026 | existing report only | **(unverifiable)** — our synth reproduces the shape with max 182 |
+| 36,859 total new users | existing report only | **(unverifiable)** — synth uses 36,000 as target |
 | "School audience" interpretation of weekday peak | existing report only | **(disputed)** |
 | China is a localization opportunity | existing report Model 7 | **(disputed)** |
 | Future XGBoost churn AUC > 0.80 | existing report Model 3 | **(disputed)** |
@@ -476,8 +476,9 @@ python3 -m venv .venv
 PYTHONPATH=. .venv/bin/python analysis/dq_audit/run.py
 PYTHONPATH=. .venv/bin/python analysis/content_journeys/run.py
 PYTHONPATH=. .venv/bin/python analysis/regime_detection/run.py
-PYTHONPATH=. .venv/bin/python -m simulation.run
-PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run
+PYTHONPATH=. .venv/bin/python -m simulation.run               # 1,031-day synth
+PYTHONPATH=. .venv/bin/python analysis/full_history/run.py    # 4-phase CPD on synth
+PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run     # ML pipeline on synth
 
 # Dashboard
 PYTHONPATH=. .venv/bin/python dashboard/build.py
@@ -498,7 +499,8 @@ tests/                          12 pytest cases (parser, schema, quality)
 simulation/                     Calibrated synthetic event simulator
 analysis/dq_audit/              DATA_QUALITY_REPORT.md + 7 charts
 analysis/content_journeys/      CONTENT_JOURNEYS.md + 6 charts
-analysis/regime_detection/      REGIME_DETECTION.md + 6 charts
+analysis/regime_detection/      REGIME_DETECTION.md + 6 charts  (real data, 57d)
+analysis/full_history/          run.py + 3 charts              (synth, 1,031d)
 analysis/synthetic_events/      SYNTHETIC_EVENTS.md + 3 charts
 analysis/ml_pipeline/           ML_PIPELINE.md + 7 charts + run.py + models.py
 dashboard/                      build.py + upopolis_dashboard_v2.html
@@ -511,19 +513,20 @@ upopolis_report_v2.md           This document
 
 ## Appendix C — Branch index
 
-The repo has nine branches as of this commit. Each is self-contained
+The repo has ten branches as of this commit. Each is self-contained
 with a writeup in markdown and a generator script.
 
 ```
-main                       Initial state (preserved as backup)
-develop                    Foundation: upopolis/ package + tests
-feat/dq-audit              10-finding data quality audit
-feat/content-journeys      TF-IDF + structural content analysis
-feat/regime-detection      DAU reconstruction + binary segmentation CPD
-feat/synthetic-events      Calibrated user-level event simulator
-feat/ml-pipeline           Cohort/KM/Cox/churn/RFM on synthetic events
-feat/dashboard-v2          Self-contained HTML built from JSON artifacts
-feat/report-v2             This document (consolidated)
+main                         Initial state (preserved as backup)
+develop                      Foundation: upopolis/ package + tests
+feat/dq-audit                10-finding data quality audit
+feat/content-journeys        TF-IDF + structural content analysis
+feat/regime-detection        DAU reconstruction + binary segmentation CPD
+feat/synthetic-events        Calibrated user-level event simulator
+feat/ml-pipeline             Cohort/KM/Cox/churn/RFM on synthetic events
+feat/dashboard-v2            Self-contained HTML built from JSON artifacts
+feat/report-v2               This document (consolidated)
+feat/historical-simulation   1,031-day synthetic history + 4-phase recovery
 ```
 
 Each `feat/*` branch was developed off `develop`. The `feat/dashboard-v2`
@@ -532,8 +535,7 @@ to consume their artifacts.
 
 ---
 
-*This report is the consolidated end-state of an 8-hour autonomous
-audit and rebuild of the Upopolis analytics. Every claim is
-reproducible from the repo. The most important single change the team
-should make is to **measure retention correctly** before doing anything
-else — the dual-outcome heuristic is validated and ready to deploy.*
+*Every claim in this report is reproducible from the repo. The most
+important single change the team should make is to **measure retention
+correctly** before doing anything else — the dual-outcome heuristic is
+validated and ready to deploy.*
