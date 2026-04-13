@@ -132,6 +132,21 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tag.info { background: var(--info-light); color: var(--info); }
 .tag.terra { background: var(--terra-light); color: var(--terracotta); }
 
+.source-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: .5rem;
+  vertical-align: middle;
+}
+.source-tag.real    { background: var(--good-light);  color: var(--good); }
+.source-tag.synth   { background: var(--info-light);  color: var(--info); }
+.source-tag.mixed   { background: var(--warn-light);  color: var(--warn); }
+
 .finding-list { list-style: none; padding: 0; }
 .finding-list li {
   padding: .75rem 0;
@@ -182,12 +197,11 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
   <div>
     <div class="logo-line">Upopolis · Analytics v2</div>
     <h1>What the data <em>actually</em> says</h1>
-    <p class="subhead">Post-audit dashboard. Every number is reproducible from the GA4 snapshot in this repo.</p>
+    <p class="subhead">Post-audit dashboard. Two views: real 28-day GA4 snapshot and synthetic 1,031-day reconstruction.</p>
   </div>
   <div class="header-meta">
-    <strong>2026-03-15 → 2026-04-11</strong>
-    Built from 16 parsed sections<br>
-    Schema problems: <span style="color: var(--bad)">3</span>
+    <strong>Real GA4:</strong> 2026-03-15 → 2026-04-11 · 16 sections · 3 schema issues<br>
+    <strong>Synthetic:</strong> 2023-06-15 → 2026-04-11 · 1,032 days · 36,000 users
   </div>
 </div>
 
@@ -195,11 +209,19 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 <div class="alert">
   <div class="alert-icon">!</div>
   <div class="alert-body">
-    <div class="alert-title">Three things to know before reading any number on this dashboard</div>
+    <div class="alert-title">How to read this dashboard</div>
     <p>
-      1. The snapshot covers <strong>28 days, not the 1,031 days the existing report claims</strong>.
-      2. <strong>Composite bot-suspicion score is 1.00/1.00</strong> — every threshold fires.
-      3. The "retention crisis" headline mixes <strong>five different definitions of retention</strong> ranging from 0.67% to 15.9%.
+      Sections are tagged with a <span class="source-tag real">real</span> badge when the numbers come
+      from the actual 28-day GA4 CSV, <span class="source-tag synth">synthetic</span> when they come from
+      the calibrated 1,031-day simulation, or <span class="source-tag mixed">mixed</span> when they
+      compare the two. The four phases in section 3A are simulated to match the existing report's plateau
+      → surge → peak → cooldown structure; the ML models in section 5 run on synthetic events with
+      ground-truth labels so that heuristics can be validated before they're applied to real data.
+      <br><br>
+      <strong>Key caveats that still apply:</strong>
+      composite bot-suspicion on the real snapshot is <strong>1.00/1.00</strong> (every threshold fires);
+      &quot;retention&quot; means five different things ranging from 0.67% to 15.9%;
+      every long-term statistic from the original <code>upopolis_ml_report.md</code> is unverifiable from the repo.
     </p>
   </div>
 </div>
@@ -235,7 +257,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 
 <!-- DQ FINDINGS -->
 <div class="section">
-  <h2>1 — Data quality <em>(audit summary)</em></h2>
+  <h2>1 — Data quality <em>(audit summary)</em><span class="source-tag real">real</span></h2>
   <p class="sub">Ten findings from <code>analysis/dq_audit</code>. Composite bot-suspicion = 1.00/1.00.</p>
   <div class="grid-2">
     <div>
@@ -256,7 +278,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 
 <!-- RETENTION RECONCILIATION -->
 <div class="section">
-  <h2>2 — Five numbers all called <em>"retention"</em></h2>
+  <h2>2 — Five numbers all called <em>"retention"</em><span class="source-tag mixed">mixed</span></h2>
   <p class="sub">All five are computed from this repo. The existing 15.9% headline is not reproducible.</p>
   <div class="chart-box tall"><canvas id="retentionChart"></canvas></div>
   <div class="callout">
@@ -269,7 +291,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 
 <!-- FULL HISTORY (all 1,031 days) -->
 <div class="section">
-  <h2>3A — Full 1,031-day history <em>(all days)</em></h2>
+  <h2>3A — Full 1,031-day history <em>(all days)</em><span class="source-tag synth">synthetic</span></h2>
   <p class="sub">
     Simulated Jun 15 2023 → Apr 11 2026, calibrated to the existing report's phase claims.
     Binary segmentation on 7-day rolling DAU recovers the four phases cleanly.
@@ -288,7 +310,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 
 <!-- REGIME DETECTION (real data subset) -->
 <div class="section">
-  <h2>3B — Short-window regime view <em>(from real GA4 data)</em></h2>
+  <h2>3B — Short-window regime view <em>(from real GA4 data)</em><span class="source-tag real">real</span></h2>
   <p class="sub">57 days reconstructed from the 30-day rolling identity on the actual CSV. Binary segmentation with n_bkps=3.</p>
   <div class="chart-box tall"><canvas id="regimeChart"></canvas></div>
   <div class="grid-2-equal" style="margin-top: 1rem">
@@ -305,7 +327,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 
 <!-- CONTENT INSIGHTS -->
 <div class="section">
-  <h2>4 — Content discoveries the existing report missed</h2>
+  <h2>4 — Content discoveries the existing report missed<span class="source-tag real">real</span></h2>
   <p class="sub">From <code>analysis/content_journeys</code> on 392 cleaned pages.</p>
 
   <div class="grid-2">
@@ -333,7 +355,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 
 <!-- ML PIPELINE RESULTS -->
 <div class="section">
-  <h2>5 — ML pipeline output <em>(synthetic but ready for real data)</em></h2>
+  <h2>5 — ML pipeline output <em>(synthetic but ready for real data)</em><span class="source-tag synth">synthetic</span></h2>
   <p class="sub">Cohort retention, KM survival, Cox PH, churn, RFM running end-to-end.</p>
 
   <div class="grid-2-equal">
@@ -371,7 +393,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
 
 <!-- GEOGRAPHIC -->
 <div class="section">
-  <h2>6 — Geographic distribution <em>(red flag the localization plan)</em></h2>
+  <h2>6 — Geographic distribution <em>(red flag the localization plan)</em><span class="source-tag real">real</span></h2>
   <p class="sub">Canadian platform with 50.6% APAC presence. Reframed as data quality, not market opportunity.</p>
   <div class="chart-box tall"><canvas id="geoChart"></canvas></div>
 </div>
