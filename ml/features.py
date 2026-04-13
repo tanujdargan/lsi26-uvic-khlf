@@ -34,6 +34,112 @@ ARTIFACTS = Path("ml/artifacts")
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 
 
+# ---------------------------------------------------------------------------
+# Calendar feature helpers
+# ---------------------------------------------------------------------------
+def _build_holiday_set(years: list[int]) -> set[pd.Timestamp]:
+    """Return a set of Canadian (federal + Ontario) holiday dates for the
+    given years, plus a few US dates that often spike traffic on a
+    cross-border platform."""
+
+    try:
+        import holidays as hdays
+    except ImportError:
+        return set()
+
+    ca = hdays.country_holidays("CA", subdiv="ON", years=years)
+    us = hdays.country_holidays("US", years=years)
+    out = set()
+    for d in list(ca.keys()) + list(us.keys()):
+        out.add(pd.Timestamp(d))
+    return out
+
+
+def _is_school_year(d: pd.Timestamp) -> int:
+    """North American school year roughly = early September to late June.
+    Returns 1 if the date is in the school year, 0 if summer break."""
+
+    if d.month in (7, 8):
+        return 0
+    if d.month == 6 and d.day >= 25:
+        return 0
+    if d.month == 9 and d.day < 5:
+        return 0
+    return 1
+
+
+def _is_summer_break(d: pd.Timestamp) -> int:
+    return 1 - _is_school_year(d)
+
+
+def _is_winter_break(d: pd.Timestamp) -> int:
+    """Dec 20 – Jan 5 inclusive."""
+    if d.month == 12 and d.day >= 20:
+        return 1
+    if d.month == 1 and d.day <= 5:
+        return 1
+    return 0
+
+
+def _is_march_break(d: pd.Timestamp) -> int:
+    """Ontario March break = second full week of March."""
+    if d.month == 3 and 9 <= d.day <= 17:
+        return 1
+    return 0
+
+
+def add_calendar_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Add holiday, school-year, and break flags to a daily frame.
+
+    Adds columns:
+        is_holiday, days_to_next_holiday, days_since_last_holiday,
+        is_school_year, is_summer_break, is_winter_break, is_march_break,
+        is_back_to_school_window (Sep 1-15), is_january_window (Jan 5-25)
+    """
+
+    out = df.copy()
+    years = sorted(set(out["Date"].dt.year.unique().tolist()))
+    # Pad both ends so days_to_next_holiday works at the boundaries
+    years = list(range(min(years) - 1, max(years) + 2))
+    holiday_set = _build_holiday_set(years)
+
+    if not holiday_set:
+        # holidays package not available — fill with zeros
+        out["is_holiday"] = 0
+        out["days_to_next_holiday"] = 365
+        out["days_since_last_holiday"] = 365
+    else:
+        sorted_holidays = sorted(holiday_set)
+        out["is_holiday"] = out["Date"].isin(holiday_set).astype(int)
+
+        def _next_dist(d):
+            for h in sorted_holidays:
+                if h >= d:
+                    return min((h - d).days, 365)
+            return 365
+
+        def _prev_dist(d):
+            for h in reversed(sorted_holidays):
+                if h <= d:
+                    return min((d - h).days, 365)
+            return 365
+
+        out["days_to_next_holiday"] = out["Date"].map(_next_dist).astype(int)
+        out["days_since_last_holiday"] = out["Date"].map(_prev_dist).astype(int)
+
+    out["is_school_year"] = out["Date"].map(_is_school_year)
+    out["is_summer_break"] = out["Date"].map(_is_summer_break)
+    out["is_winter_break"] = out["Date"].map(_is_winter_break)
+    out["is_march_break"] = out["Date"].map(_is_march_break)
+    out["is_back_to_school"] = out["Date"].apply(
+        lambda d: 1 if d.month == 9 and 1 <= d.day <= 15 else 0
+    )
+    out["is_january_window"] = out["Date"].apply(
+        lambda d: 1 if d.month == 1 and 5 <= d.day <= 25 else 0
+    )
+    return out
+
+
 def load_daily_frame(path: Path | str | None = None) -> pd.DataFrame:
     """Parse the CSV and join the four daily time-series sections into one frame."""
 
@@ -87,6 +193,8 @@ def build_features(df: pd.DataFrame, lag_days=(1, 2, 3, 7, 14, 28)) -> pd.DataFr
     for d in range(7):
         out[f"dow_{d}"] = (out["dow"] == d).astype(int)
 
+    # Calendar features (holidays, school year, breaks)
+    out = add_calendar_features(out)
     return out
 
 
@@ -95,10 +203,14 @@ FEATURE_COLS = [
     "lag_1", "lag_2", "lag_3", "lag_7", "lag_14", "lag_28",
     # rolling features
     "rolling_7_mean", "rolling_30_mean", "rolling_7_std", "trend_7", "rolling_new_7",
-    # calendar features
+    # calendar features (basic)
     "dow_0", "dow_1", "dow_2", "dow_3", "dow_4", "dow_5", "dow_6",
     "is_weekend", "day_of_month", "quarter", "week_of_year", "month",
     "days_since_start",
+    # calendar features (holidays + school year)
+    "is_holiday", "days_to_next_holiday", "days_since_last_holiday",
+    "is_school_year", "is_summer_break", "is_winter_break", "is_march_break",
+    "is_back_to_school", "is_january_window",
 ]
 
 
