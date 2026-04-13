@@ -1,9 +1,9 @@
 # Branch Layout
 
-This repository was built up across nine branches over an autonomous
-8-hour audit + rebuild session. Each branch is self-contained with its
-own writeup, charts, and reproducible script. They are designed to be
-reviewed independently or read in order.
+The repository is organized as a tree of feature branches, each
+exploring one part of the Upopolis analytics work. Every branch is
+self-contained with its own writeup, charts, and reproducible script.
+They're designed to be reviewed independently or read in order.
 
 ## How to navigate
 
@@ -22,15 +22,17 @@ charts under `analysis/<branch>/charts/`.
 ## Branch index
 
 ```
-main                       Original state — preserved as backup
-develop                    Foundation: upopolis/ package + tests
-├── feat/dq-audit          Data-quality audit (10 findings)
-├── feat/content-journeys  Page taxonomy + structural analysis
-├── feat/regime-detection  DAU reconstruction + change-point detection
-├── feat/synthetic-events  Calibrated user-level event simulator
-│   └── feat/ml-pipeline   Retention/Survival/Cox/Churn/RFM on synth
-└── feat/dashboard-v2      HTML dashboard (merges all upstream)
-    └── feat/report-v2     Consolidated report v2 (merges all upstream)
+main                             Original state — preserved as backup
+develop                          Foundation: upopolis/ package + tests
+├── feat/dq-audit                Data-quality audit (10 findings)
+├── feat/content-journeys        Page taxonomy + structural analysis
+├── feat/regime-detection        57-day DAU reconstruction + CPD (real data)
+├── feat/synthetic-events        Calibrated user-level event simulator
+│   └── feat/ml-pipeline         Retention/Survival/Cox/Churn/RFM on synth
+└── feat/dashboard-v2            HTML dashboard (merges all upstream)
+    └── feat/report-v2           Consolidated report v2 (merges all upstream)
+        └── feat/historical-simulation
+                                 1,031-day synthetic history + 4-phase recovery
 ```
 
 The `develop` branch contains the shared `upopolis/` package that every
@@ -53,6 +55,7 @@ develop  →  feat/synthetic-events                  (data/synthetic/*.parquet)
         feat/synthetic-events  →  feat/ml-pipeline (ML_PIPELINE.md)
 develop  →  feat/dashboard-v2 ←⊕ all 5 above       (upopolis_dashboard_v2.html)
 develop  →  feat/report-v2    ←⊕ all 6 above       (upopolis_report_v2.md)
+feat/report-v2 →  feat/historical-simulation       (all-days view, full history)
 ```
 
 ⊕ = merged in, not just dependency. The dashboard and report branches
@@ -74,8 +77,9 @@ python3 -m venv .venv
 PYTHONPATH=. .venv/bin/python analysis/dq_audit/run.py
 PYTHONPATH=. .venv/bin/python analysis/content_journeys/run.py
 PYTHONPATH=. .venv/bin/python analysis/regime_detection/run.py
-PYTHONPATH=. .venv/bin/python -m simulation.run
-PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run
+PYTHONPATH=. .venv/bin/python -m simulation.run                # 1,031-day synth
+PYTHONPATH=. .venv/bin/python analysis/full_history/run.py     # 4-phase CPD on synth
+PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run      # ML on synth
 PYTHONPATH=. .venv/bin/python dashboard/build.py
 open dashboard/upopolis_dashboard_v2.html
 ```
@@ -90,8 +94,9 @@ open dashboard/upopolis_dashboard_v2.html
 | `feat/regime-detection` | 57-day DAU reconstruction; 4 regimes; March 25 anomaly |
 | `feat/synthetic-events` | 3,000 calibrated users + sessions matching observed aggregates |
 | `feat/ml-pipeline` | Cohort/KM/Cox/Churn/RFM end-to-end; dual-outcome heuristic validated |
-| `feat/dashboard-v2` | 6-section self-contained HTML dashboard (36KB) |
+| `feat/dashboard-v2` | 7-section self-contained HTML dashboard (48KB) with real/synth tags |
 | `feat/report-v2` | 600-line consolidated report with 24-claim certainty map |
+| `feat/historical-simulation` | 1,031-day phase-matched synth; BinSeg recovers 4 phases cleanly |
 
 ## Headline finding (across all branches)
 
