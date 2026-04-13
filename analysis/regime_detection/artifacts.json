@@ -1,0 +1,70 @@
+{
+  "reconstructed_span_days": 57,
+  "reconstructed_start": "2026-02-14",
+  "reconstructed_end": "2026-04-11",
+  "observed_days": 28,
+  "reconstructed_days": 27,
+  "boundary_split_days": 0,
+  "interpolated_days": 2,
+  "binseg_raw_changepoints": [
+    "2026-03-05",
+    "2026-03-25",
+    "2026-04-04"
+  ],
+  "binseg_weekday_adjusted_changepoints": [
+    "2026-03-05",
+    "2026-03-15",
+    "2026-04-04"
+  ],
+  "n_bkps": 3,
+  "algorithm": "ruptures.Binseg(model='l2', min_size=5)",
+  "segments": [
+    {
+      "segment": 1,
+      "start": "2026-02-14",
+      "end": "2026-03-05",
+      "n_days": 20,
+      "mean_dau": 138.5,
+      "std_dau": 36.57
+    },
+    {
+      "segment": 2,
+      "start": "2026-03-06",
+      "end": "2026-03-25",
+      "n_days": 20,
+      "mean_dau": 71.35,
+      "std_dau": 35.64
+    },
+    {
+      "segment": 3,
+      "start": "2026-03-26",
+      "end": "2026-04-04",
+      "n_days": 10,
+      "mean_dau": 63.4,
+      "std_dau": 9.98
+    },
+    {
+      "segment": 4,
+      "start": "2026-04-05",
+      "end": "2026-04-11",
+      "n_days": 7,
+      "mean_dau": 50.71,
+      "std_dau": 9.51
+    }
+  ],
+  "anomalies": [
+    {
+      "date": "2026-02-27",
+      "value": 219,
+      "source": "reconstructed"
+    },
+    {
+      "date": "2026-03-25",
+      "value": 205,
+      "source": "observed"
+    }
+  ],
+  "thirty_day_start": 3344,
+  "thirty_day_end": 1713,
+  "thirty_day_pct_change": -48.77
+}

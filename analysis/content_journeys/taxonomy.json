@@ -1,0 +1,305 @@
+{
+  "total_pages": 441,
+  "total_views": 3803,
+  "clean_pages": 392,
+  "clean_views": 3105,
+  "noise_views": 698,
+  "noise_view_share": 0.1835,
+  "n_clusters": 8,
+  "clusters": [
+    {
+      "id": 3,
+      "name": "upopolis / groups / activity",
+      "n_pages": 302,
+      "total_views": 2920,
+      "share": 0.9407,
+      "top_pages": [
+        "Home",
+        "Docs Archive",
+        "Webinars",
+        "Previous Upedia Webinars",
+        "Upopolis Created Resources"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "krista upop / krista / manager",
+      "n_pages": 11,
+      "total_views": 37,
+      "share": 0.0119,
+      "top_pages": [
+        "Groups \u2013 Activity \u2013 Krista Upop Manager",
+        "Krista Upop Manager",
+        "Groups \u2013 Krista Upop Manager",
+        "Messages \u2013 Krista Upop Manager",
+        "Profile \u2013 Krista Upop Manager"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "upopolis / author / author upopolis",
+      "n_pages": 10,
+      "total_views": 34,
+      "share": 0.011,
+      "top_pages": [
+        "Upopolis",
+        "Upopolis Connection Award",
+        "Upopolis Team, Author at Upopolis",
+        "Ressources cr\u00e9\u00e9es par Upopolis",
+        "60 Second Videos for Using Upopolis!"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "crohn / crohn colitis / colitis",
+      "n_pages": 6,
+      "total_views": 33,
+      "share": 0.0106,
+      "top_pages": [
+        "Crohn\u2019s & Colitis",
+        "Crohn\u2019s and Colitis",
+        "Home \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse",
+        "Members \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse",
+        "Forum \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse"
+      ]
+    },
+    {
+      "id": 0,
+      "name": "pratik / pratik dangi / dangi",
+      "n_pages": 6,
+      "total_views": 30,
+      "share": 0.0097,
+      "top_pages": [
+        "Pratik Dangi",
+        "Friends \u2013 Activity \u2013 Pratik Dangi",
+        "Friends & Groups \u2013 Activity \u2013 Pratik Dangi",
+        "Groups \u2013 Activity \u2013 Pratik Dangi",
+        "Groups \u2013 Pratik Dangi"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "university / college",
+      "n_pages": 12,
+      "total_views": 24,
+      "share": 0.0077,
+      "top_pages": [
+        "McMaster University",
+        "College vs. University",
+        "Ryerson University",
+        "Carleton University",
+        "Lakehead University"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "disease",
+      "n_pages": 8,
+      "total_views": 15,
+      "share": 0.0048,
+      "top_pages": [
+        "Kawasaki Disease",
+        "Wilson Disease",
+        "Lyme Disease",
+        "Perthes Disease",
+        "Pompe Disease"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "disorders",
+      "n_pages": 4,
+      "total_views": 11,
+      "share": 0.0035,
+      "top_pages": [
+        "Mood Disorders: Depression and Bipolar",
+        "Anxiety Disorders",
+        "Eating Disorders",
+        "Phobias and Panic Disorders"
+      ]
+    }
+  ],
+  "structure_distribution": {
+    "other": {
+      "views": 816,
+      "pages": 276,
+      "share": 0.2628
+    },
+    "home": {
+      "views": 706,
+      "pages": 10,
+      "share": 0.2274
+    },
+    "webinars": {
+      "views": 399,
+      "pages": 2,
+      "share": 0.1285
+    },
+    "docs_archive": {
+      "views": 325,
+      "pages": 2,
+      "share": 0.1047
+    },
+    "group_activity": {
+      "views": 268,
+      "pages": 34,
+      "share": 0.0863
+    },
+    "medical_content": {
+      "views": 129,
+      "pages": 21,
+      "share": 0.0415
+    },
+    "admin_policy": {
+      "views": 122,
+      "pages": 6,
+      "share": 0.0393
+    },
+    "professional_content": {
+      "views": 108,
+      "pages": 4,
+      "share": 0.0348
+    },
+    "coping_content": {
+      "views": 105,
+      "pages": 22,
+      "share": 0.0338
+    },
+    "blog_news": {
+      "views": 74,
+      "pages": 4,
+      "share": 0.0238
+    },
+    "private_messages": {
+      "views": 44,
+      "pages": 5,
+      "share": 0.0142
+    },
+    "user_profile": {
+      "views": 9,
+      "pages": 6,
+      "share": 0.0029
+    }
+  },
+  "scope_distribution": {
+    "island": {
+      "views": 207,
+      "pages": 56,
+      "share": 0.0667
+    },
+    "main": {
+      "views": 2896,
+      "pages": 335,
+      "share": 0.9327
+    },
+    "unknown": {
+      "views": 2,
+      "pages": 1,
+      "share": 0.0006
+    }
+  },
+  "head_pages_for_50pct": 8,
+  "long_tail_single_view_ratio": 0.4821,
+  "pagerank_top20": [
+    {
+      "page": "Groups \u2013 Activity \u2013 Vanessa.Upop",
+      "views": 6,
+      "pagerank": 0.03756
+    },
+    {
+      "page": "Friends & Groups \u2013 Activity \u2013 Priya Khilosiya",
+      "views": 43,
+      "pagerank": 0.03593
+    },
+    {
+      "page": "Friends & Groups \u2013 Activity \u2013 Pratik Dangi",
+      "views": 5,
+      "pagerank": 0.03593
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Krista Upop Manager",
+      "views": 12,
+      "pagerank": 0.03379
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Jes Upop Coordinator .",
+      "views": 13,
+      "pagerank": 0.03299
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Mary-Grace.W",
+      "views": 65,
+      "pagerank": 0.03205
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Priya Khilosiya",
+      "views": 25,
+      "pagerank": 0.03202
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Pratik Dangi",
+      "views": 4,
+      "pagerank": 0.03202
+    },
+    {
+      "page": "Home \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse",
+      "views": 5,
+      "pagerank": 0.02994
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Claire.S (UPal)",
+      "views": 19,
+      "pagerank": 0.02979
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Elysia.upopintern",
+      "views": 13,
+      "pagerank": 0.02891
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Jenna.K UPal",
+      "views": 11,
+      "pagerank": 0.02578
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Carley UPOPOLIS",
+      "views": 9,
+      "pagerank": 0.02483
+    },
+    {
+      "page": "Groups \u2013 Activity \u2013 Korin UPOPOLIS",
+      "views": 4,
+      "pagerank": 0.02483
+    },
+    {
+      "page": "Navigating tough times: how to cope when a parent is sick",
+      "views": 61,
+      "pagerank": 0.02041
+    },
+    {
+      "page": "Process for becoming a Child Life Specialist",
+      "views": 32,
+      "pagerank": 0.02041
+    },
+    {
+      "page": "Docs \u2013 ACL Buddies Program",
+      "views": 13,
+      "pagerank": 0.02041
+    },
+    {
+      "page": "Upopolis Sibling Island: A Space Where the Focus is the Siblings: Part 1",
+      "views": 12,
+      "pagerank": 0.02041
+    },
+    {
+      "page": "10 ways to support youth navigating the illness of a parent or caregiver",
+      "views": 10,
+      "pagerank": 0.02041
+    },
+    {
+      "page": "Home \u2013 ACL Buddies Program",
+      "views": 10,
+      "pagerank": 0.02041
+    }
+  ]
+}
