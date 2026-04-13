@@ -1,0 +1,19 @@
+{
+  "observed_window_start": "2026-03-15",
+  "observed_window_end": "2026-04-11",
+  "simulation_start": "2026-02-14",
+  "simulation_end": "2026-04-11",
+  "simulation_days": 57,
+  "n_users_total": 3000,
+  "n_users_bot": 1500,
+  "n_users_human": 1500,
+  "n_sessions_total": 2300,
+  "avg_sessions_per_user": 0.767,
+  "mean_pageviews_per_session": 3.497,
+  "mean_engagement_seconds": 125.49,
+  "observed_avg_dau": 62.07,
+  "synthetic_avg_dau_in_observed_window": 65.0,
+  "observed_new_user_ratio": 0.9005,
+  "synthetic_new_user_ratio_in_observed_window": 0.8286,
+  "synthetic_bot_share_in_observed_window": 0.2326
+}
