@@ -1,0 +1,13 @@
+{
+  "n_train": 305,
+  "n_test": 30,
+  "p50_mae": 41.733,
+  "interval_coverage_pct": 60.0,
+  "target_coverage_pct": 80.0,
+  "pinball_loss": {
+    "q10": 5.2744,
+    "q50": 20.8667,
+    "q90": 12.3923
+  },
+  "model": "GradientBoostingRegressor(loss='quantile', alpha=q, n_estimators=400, lr=0.05, max_depth=4)"
+}

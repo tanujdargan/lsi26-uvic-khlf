@@ -1,0 +1,20 @@
+{
+  "n_train_cv": 335,
+  "n_test": 30,
+  "ridge": {
+    "best_alpha": 100.0,
+    "cv_mae_log": 0.4574,
+    "test_mae_raw": 22.107
+  },
+  "gradient_boosting": {
+    "best_params": {
+      "min_samples_leaf": 20.0,
+      "max_iter": 200.0,
+      "max_depth": 3.0,
+      "learning_rate": 0.03,
+      "l2_regularization": 0.5
+    },
+    "cv_mae_log": 0.4589,
+    "test_mae_raw": 32.931
+  }
+}
