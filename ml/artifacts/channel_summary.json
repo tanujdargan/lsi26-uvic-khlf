@@ -1,0 +1,36 @@
+{
+  "model": "Holt-Winters per channel, allocated by overall share",
+  "n_channels": 4,
+  "test_horizon_days": 30,
+  "forecast_horizon_days": 30,
+  "channels": {
+    "Direct": {
+      "test_mae": 14.121,
+      "test_actual_mean": 30.25,
+      "share_pct": 55.96,
+      "next_30d_total": 738,
+      "next_30d_mean": 24.6
+    },
+    "Organic Search": {
+      "test_mae": 10.095,
+      "test_actual_mean": 21.6,
+      "share_pct": 39.94,
+      "next_30d_total": 527,
+      "next_30d_mean": 17.58
+    },
+    "Organic Social": {
+      "test_mae": 0.695,
+      "test_actual_mean": 1.35,
+      "share_pct": 2.5,
+      "next_30d_total": 35,
+      "next_30d_mean": 1.2
+    },
+    "Referral": {
+      "test_mae": 0.411,
+      "test_actual_mean": 0.85,
+      "share_pct": 1.58,
+      "next_30d_total": 23,
+      "next_30d_mean": 0.77
+    }
+  }
+}
