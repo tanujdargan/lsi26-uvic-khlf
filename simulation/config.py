@@ -15,11 +15,10 @@ from datetime import date, timedelta
 # ---------------------------------------------------------------------------
 # Population-level parameters
 # ---------------------------------------------------------------------------
-# Observed in the 28-day snapshot: 1,565 new users. Bot contamination means
-# the true human new-user count is probably half of that. We generate a
-# 3,000-user population concentrated in the observed window so that
-# re-aggregation matches the snapshot's ~62 avg DAU.
-TOTAL_USERS = 3000
+# Total users over the full historical window (Jun 2023 – Apr 2026 = 1,031 days).
+# The existing report claims 36,859 new users over this range. We match that
+# scale and let the phase profile distribute cohort dates through the window.
+TOTAL_USERS = 36000
 
 # Share of the population that is bot/crawler traffic. The DQ audit composite
 # suspicion score maxed at 1.00/1.00 with every signal triggering, and we
@@ -189,9 +188,26 @@ HUMAN_RETURN_DECAY = {
 # ---------------------------------------------------------------------------
 # Time window for the simulation
 # ---------------------------------------------------------------------------
-# Matches the regime-detection reconstructed window: Feb 14 – Apr 11, 2026
-SIM_START = date(2026, 2, 14)
+# Full historical range from the existing report: Jun 15, 2023 – Apr 11, 2026
+# (1,031 days). The three phases are encoded in PHASE_PROFILE below.
+SIM_START = date(2023, 6, 15)
 SIM_END = date(2026, 4, 11)
+
+# Phase profile — relative cohort intensity across the simulation window.
+# Each tuple is (phase_name, end_date, relative_weight). Cohort dates are
+# drawn with probability proportional to the weight for each day in the
+# phase. These weights are calibrated so the resulting DAU trajectory
+# approximately matches the existing report's claimed phase structure:
+#   - Plateau  (Jun 2023 – Sep 2025): DAU ~25
+#   - Surge    (Oct 2025 – Jan 2026): rising to peak
+#   - Peak     (Feb 2026): DAU ~150
+#   - Cooldown (Mar – Apr 2026): declining to ~50
+PHASE_PROFILE = [
+    ("plateau",  date(2025, 9, 30), 0.35),
+    ("surge",    date(2026, 1, 31), 3.5),
+    ("peak",     date(2026, 2, 28), 5.0),
+    ("cooldown", date(2026, 4, 11), 2.2),
+]
 
 
 @dataclass
@@ -216,6 +232,7 @@ class SimulationConfig:
     })
     sim_start: date = SIM_START
     sim_end: date = SIM_END
+    phase_profile: list = field(default_factory=lambda: list(PHASE_PROFILE))
     seed: int = 42
 
     @property

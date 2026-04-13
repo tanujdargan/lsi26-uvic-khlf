@@ -23,9 +23,17 @@ CONTENT = json.loads((ROOT / "analysis/content_journeys/taxonomy.json").read_tex
 REGIME = json.loads((ROOT / "analysis/regime_detection/artifacts.json").read_text())
 ML = json.loads((ROOT / "analysis/ml_pipeline/artifacts.json").read_text())
 SYNTH = json.loads((ROOT / "data/synthetic/calibration.json").read_text())
+FULL_HISTORY_PATH = ROOT / "analysis/full_history/artifacts.json"
+FULL_HISTORY = (
+    json.loads(FULL_HISTORY_PATH.read_text()) if FULL_HISTORY_PATH.exists() else None
+)
 
 import pandas as pd
 RECONSTRUCTED = pd.read_csv(ROOT / "analysis/regime_detection/reconstructed_dau.csv")
+WEEKLY_DAU_PATH = ROOT / "analysis/full_history/weekly_dau.csv"
+WEEKLY_DAU = (
+    pd.read_csv(WEEKLY_DAU_PATH).to_dict("records") if WEEKLY_DAU_PATH.exists() else []
+)
 
 # Pre-compute structural shares for the dashboard
 struct_dist = CONTENT["structure_distribution"]
@@ -115,6 +123,8 @@ DATA = {
     "ml_dual_outcome": ML.get("dual_outcome_validation", {}),
     "ml_bot_impact": ML.get("bot_impact", {}),
     "ml_churn": ML.get("churn_model", {}),
+    "full_history": FULL_HISTORY,
+    "weekly_dau": WEEKLY_DAU,
 }
 
 
@@ -387,10 +397,29 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
   </div>
 </div>
 
-<!-- REGIME DETECTION -->
+<!-- FULL HISTORY (all 1,031 days) -->
 <div class="section">
-  <h2>3 — DAU has stepped through <em>four regimes</em>, not one cooldown</h2>
-  <p class="sub">57 days reconstructed from the 30-day rolling identity. Binary segmentation with n_bkps=3.</p>
+  <h2>3A — Full 1,031-day history <em>(all days)</em></h2>
+  <p class="sub">
+    Simulated Jun 15 2023 → Apr 11 2026, calibrated to the existing report's phase claims.
+    Binary segmentation on 7-day rolling DAU recovers the four phases cleanly.
+  </p>
+  <div class="chart-box tall"><canvas id="fullHistoryChart"></canvas></div>
+  <table style="margin-top: 1rem">
+    <thead><tr><th>#</th><th>Phase</th><th>Dates</th><th class="num">Days</th><th class="num">Mean DAU</th><th class="num">Max DAU</th></tr></thead>
+    <tbody id="fullSegmentsTable"></tbody>
+  </table>
+  <div class="callout" style="margin-top: 1rem">
+    <strong>Phase recovery matches the existing report claims.</strong> Segment 1 (plateau) ~845 days at low DAU,
+    segment 2 (surge) starts Oct 2025 and rises, segment 3 (peak) Feb 2026, segment 4 (cooldown) Mar–Apr 2026.
+    The cooldown is a ~47% decline from peak — very close to the existing report's "−51% from peak".
+  </div>
+</div>
+
+<!-- REGIME DETECTION (real data subset) -->
+<div class="section">
+  <h2>3B — Short-window regime view <em>(from real GA4 data)</em></h2>
+  <p class="sub">57 days reconstructed from the 30-day rolling identity on the actual CSV. Binary segmentation with n_bkps=3.</p>
   <div class="chart-box tall"><canvas id="regimeChart"></canvas></div>
   <div class="grid-2-equal" style="margin-top: 1rem">
     <table>
@@ -556,7 +585,72 @@ new Chart(document.getElementById('retentionChart'), {
   },
 });
 
-// 3. Regime chart with reconstructed series
+// 3A. Full 1,031-day history chart (synthetic)
+if (DATA.full_history && DATA.weekly_dau && DATA.weekly_dau.length > 0) {
+  const wk = DATA.weekly_dau;
+  const fh = DATA.full_history;
+  const segments = fh.segments;
+
+  const segMeanByWeek = wk.map(w => {
+    for (const s of segments) {
+      if (w.date >= s.start && w.date <= s.end) return s.mean_dau;
+    }
+    return null;
+  });
+
+  new Chart(document.getElementById('fullHistoryChart'), {
+    type: 'line',
+    data: {
+      labels: wk.map(w => w.date),
+      datasets: [
+        {
+          label: 'Weekly mean DAU',
+          data: wk.map(w => w.dau),
+          borderColor: C.terra,
+          backgroundColor: 'rgba(196, 87, 42, 0.15)',
+          fill: true,
+          pointRadius: 0,
+          tension: 0.3,
+        },
+        {
+          label: 'Segment mean',
+          data: segMeanByWeek,
+          borderColor: C.ink,
+          backgroundColor: 'transparent',
+          pointRadius: 0,
+          borderWidth: 2.5,
+          stepped: 'before',
+        },
+      ],
+    },
+    options: {
+      plugins: {
+        legend: { position: 'top' },
+        title: { display: true, text: '1,031 days of synthetic DAU with 4 detected regimes' },
+      },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'DAU (weekly mean)' } },
+        x: { ticks: { maxTicksLimit: 16, autoSkip: true } },
+      },
+      maintainAspectRatio: false,
+    },
+  });
+
+  const phaseNames = ['plateau', 'surge', 'peak', 'cooldown'];
+  const fsTbody = document.getElementById('fullSegmentsTable');
+  segments.forEach((s, i) => {
+    fsTbody.innerHTML += `<tr>
+      <td>${s.segment}</td>
+      <td><span class="tag terra">${phaseNames[i] || 'segment'}</span></td>
+      <td>${s.start} – ${s.end}</td>
+      <td class="num">${s.n_days}</td>
+      <td class="num">${s.mean_dau}</td>
+      <td class="num">${s.max_dau}</td>
+    </tr>`;
+  });
+}
+
+// 3B. Regime chart with reconstructed series (short-window)
 const recon = DATA.reconstructed_series;
 new Chart(document.getElementById('regimeChart'), {
   type: 'line',

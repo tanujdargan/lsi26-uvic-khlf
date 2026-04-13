@@ -1,111 +1,115 @@
 {
-  "n_events": 2300,
-  "n_users": 3000,
+  "n_events": 29981,
+  "n_users": 36000,
   "dual_outcome_validation": {
-    "raw_day7_retention_pct": 4.409,
-    "discharge_adjusted_day7_pct": 7.14,
-    "ground_truth_day7_retention_pct": 6.173,
-    "recovery_error_pct_points": 0.967
+    "raw_day7_retention_pct": 8.564,
+    "discharge_adjusted_day7_pct": 13.869,
+    "ground_truth_day7_retention_pct": 11.906,
+    "recovery_error_pct_points": 1.964
   },
   "survival_by_role": {
     "alumni": {
-      "n": 79,
-      "events_observed": 39,
-      "median_days": 5.0,
-      "survival_at_day_1": 0.5221518987341772,
-      "survival_at_day_7": null
+      "n": 903,
+      "events_observed": 856,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.3371915678462067,
+      "survival_at_day_7": 0.2238626482051256
     },
     "bot": {
-      "n": 428,
-      "events_observed": 233,
+      "n": 5306,
+      "events_observed": 5130,
       "median_days": 0.5,
-      "survival_at_day_1": 0.45794392523364474,
+      "survival_at_day_1": 0.04423461378806894,
       "survival_at_day_7": null
     },
     "child_life_specialist": {
-      "n": 109,
-      "events_observed": 34,
-      "median_days": 21.0,
-      "survival_at_day_1": 0.8482478568205744,
-      "survival_at_day_7": 0.6086770296418135
+      "n": 1484,
+      "events_observed": 1367,
+      "median_days": 19.0,
+      "survival_at_day_1": 0.805594699315218,
+      "survival_at_day_7": 0.5862925095028348
     },
     "family_member": {
-      "n": 298,
-      "events_observed": 163,
-      "median_days": 1.0,
-      "survival_at_day_1": 0.4953020134228191,
-      "survival_at_day_7": 0.0
+      "n": 3591,
+      "events_observed": 3444,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.23385791806844447,
+      "survival_at_day_7": 0.04203657937846275
     },
     "hospitalized_child": {
-      "n": 676,
-      "events_observed": 382,
-      "median_days": 1.0,
-      "survival_at_day_1": 0.37144970414201217,
-      "survival_at_day_7": null
+      "n": 8110,
+      "events_observed": 7798,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.17567032204526156,
+      "survival_at_day_7": 0.0005099772255658528
     },
     "professional_visitor": {
-      "n": 103,
-      "events_observed": 57,
-      "median_days": 2.0,
-      "survival_at_day_1": 0.49514563106796133,
-      "survival_at_day_7": null
+      "n": 1245,
+      "events_observed": 1201,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.26254712099933475,
+      "survival_at_day_7": 0.09995715940726936
     },
     "youth_visitor": {
-      "n": 235,
-      "events_observed": 143,
+      "n": 2667,
+      "events_observed": 2585,
       "median_days": 0.5,
-      "survival_at_day_1": 0.34042553191489355,
-      "survival_at_day_7": null
+      "survival_at_day_1": 0.06614082878194441,
+      "survival_at_day_7": 0.0017509326343587916
     }
   },
   "cox_ph_summary": {
     "is_bot_int": {
-      "coef": 0.1446,
-      "exp_coef": 1.1556,
-      "p_value": 0.08334
+      "coef": 0.4759,
+      "exp_coef": 1.6095,
+      "p_value": 0.0
     },
     "scope_island": {
-      "coef": -0.0282,
-      "exp_coef": 0.9722,
-      "p_value": 0.77176
+      "coef": -0.0333,
+      "exp_coef": 0.9673,
+      "p_value": 0.11768
     },
     "channel_direct": {
-      "coef": 0.0217,
-      "exp_coef": 1.0219,
-      "p_value": 0.77163
+      "coef": 0.0042,
+      "exp_coef": 1.0042,
+      "p_value": 0.78826
     },
     "has_hospital": {
-      "coef": -0.1939,
-      "exp_coef": 0.8237,
-      "p_value": 0.0051
+      "coef": -0.2512,
+      "exp_coef": 0.7779,
+      "p_value": 0.0
     }
   },
   "churn_model": {
-    "n_train": 1396,
-    "n_test": 532,
-    "train_churn_rate": 0.944,
-    "test_churn_rate": 0.987,
-    "overall_auc": 0.604,
-    "brier_score": 0.2316,
-    "expected_calibration_error": 0.4275,
+    "n_train": 16344,
+    "n_test": 6962,
+    "train_churn_rate": 0.911,
+    "test_churn_rate": 0.921,
+    "overall_auc": 0.686,
+    "brier_score": 0.2369,
+    "expected_calibration_error": 0.3797,
     "subgroup_auc": {
-      "is_bot=False": 0.494
+      "is_bot=True": 0.565,
+      "is_bot=False": 0.625
     },
     "coefficients": {
-      "sessions_first_3d": 0.2825,
-      "pageviews_first_3d": -0.2945,
-      "engagement_first_3d": -0.5128,
-      "is_bot": 0.445
+      "sessions_first_3d": 0.378,
+      "pageviews_first_3d": -0.366,
+      "engagement_first_3d": -0.286,
+      "is_bot": 0.7509
     }
   },
   "rfm_segments": {
-    "Loyal": 1030,
-    "At-risk": 773,
-    "Champion": 125
+    "Lost": 7533,
+    "New/Promising": 7133,
+    "Hibernating": 3649,
+    "Champion": 1975,
+    "At-risk": 1818,
+    "Loyal": 1198
   },
   "bot_impact": {
-    "day7_all": 0.014,
-    "day7_clean": 0.0247,
-    "delta_points": 1.067
+    "day7_all": 0.0174,
+    "day7_clean": 0.0324,
+    "delta_points": 1.5
   }
 }

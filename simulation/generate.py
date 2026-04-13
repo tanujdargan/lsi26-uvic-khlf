@@ -37,6 +37,28 @@ def _draw_los(rng: np.random.Generator, pmf: dict, n: int) -> np.ndarray:
     return keys[rng.choice(len(keys), size=n, p=probs)]
 
 
+def _phase_probs(cfg: SimulationConfig, floor: float = 0.0) -> np.ndarray:
+    """Per-day cohort probability from the configured phase profile.
+
+    Each entry in `cfg.phase_profile` is (name, end_date, weight). Every day
+    in phase N gets `weight` probability mass; the vector is normalized.
+    `floor` adds a uniform baseline — used for bots, which are less
+    phase-concentrated than humans.
+    """
+
+    n_days = cfg.n_days
+    weights = np.full(n_days, floor, dtype=float)
+
+    prev_end_idx = 0
+    for _name, end_date, weight in cfg.phase_profile:
+        end_idx = min(n_days, (end_date - cfg.sim_start).days + 1)
+        if end_idx > prev_end_idx:
+            weights[prev_end_idx:end_idx] += weight
+        prev_end_idx = end_idx
+
+    return weights / weights.sum()
+
+
 @dataclass
 class UserPopulation:
     users: pd.DataFrame  # columns: user_id, is_bot, role, country, channel, scope, cohort_date, hospital_id, los_days
@@ -78,20 +100,10 @@ def generate_users(cfg: SimulationConfig) -> UserPopulation:
         0, cfg.hospital_count, size=int(staff_mask.sum())
     )
 
-    # Cohort date distribution: shaped to match the observed window's new-user
-    # intensity (~1,565 new users in 28 days of the window's tail, with a
-    # thinner pre-window). We use a heavy right-weighted triangular:
-    # ~25% of users cohort pre-observed-window, ~75% within it.
-    n_days = cfg.n_days
-    # The observed window is the last 28 days of the 57-day simulation.
-    obs_start_idx = max(0, n_days - 28)
-    probs = np.zeros(n_days)
-    # Pre-observed-window: light flat
-    probs[:obs_start_idx] = 0.3
-    # Observed window: heavy flat
-    probs[obs_start_idx:] = 1.0
-    probs = probs / probs.sum()
-    cohort_day_offsets = rng.choice(n_days, size=n_human, p=probs)
+    # Cohort date distribution from the phase profile (plateau → surge →
+    # peak → cooldown). See simulation.config.PHASE_PROFILE.
+    probs = _phase_probs(cfg)
+    cohort_day_offsets = rng.choice(cfg.n_days, size=n_human, p=probs)
 
     human_df = pd.DataFrame(
         {
@@ -111,13 +123,9 @@ def generate_users(cfg: SimulationConfig) -> UserPopulation:
     bot_country = _draw_categorical(rng, cfg.bot_country_shares, n_bot)
     bot_scope = _draw_categorical(rng, cfg.bot_scope_shares, n_bot)
     bot_channel = _draw_categorical(rng, cfg.channel_shares, n_bot)
-    # Bots are also skewed toward the observed window to match the DQ audit
-    # showing heavy bot contamination in that window specifically.
-    bot_probs = np.zeros(cfg.n_days)
-    obs_start_bot = max(0, cfg.n_days - 28)
-    bot_probs[:obs_start_bot] = 0.2
-    bot_probs[obs_start_bot:] = 1.0
-    bot_probs = bot_probs / bot_probs.sum()
+    # Bots follow a milder phase profile (floor raises the baseline so
+    # they're not as concentrated in the peak as human cohorts are).
+    bot_probs = _phase_probs(cfg, floor=0.3)
     bot_cohort_offsets = rng.choice(cfg.n_days, size=n_bot, p=bot_probs)
     bot_df = pd.DataFrame(
         {
