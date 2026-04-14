@@ -1,0 +1,54 @@
+{
+  "platform": "Upopolis",
+  "operator": "Kids Health Links Foundation (KHLF)",
+  "data_window": {
+    "start": "2023-06-01",
+    "end": "2026-04-13",
+    "days": 1048
+  },
+  "headline_metrics": {
+    "children_and_families_served_unique_users": 36998,
+    "active_user_days_delivered": 41913,
+    "average_daily_users": 40.0,
+    "peak_daily_users": 352,
+    "sessions_delivered": 49930,
+    "page_views_delivered": 104780,
+    "countries_reached": 163
+  },
+  "year_over_year": [
+    {
+      "year": 2023,
+      "days": 214,
+      "avg_dau": 25.8,
+      "total_new_users": 4941
+    },
+    {
+      "year": 2024,
+      "days": 366,
+      "avg_dau": 25.8,
+      "total_new_users": 7514
+    },
+    {
+      "year": 2025,
+      "days": 365,
+      "avg_dau": 45.5,
+      "total_new_users": 14787
+    },
+    {
+      "year": 2026,
+      "days": 103,
+      "avg_dau": 100.4,
+      "total_new_users": 9756
+    }
+  ],
+  "mission_aligned_content_share_pct": 34.81,
+  "acquisition_channels": {
+    "Direct": 20703,
+    "Organic Search": 14778,
+    "Organic Social": 926,
+    "Referral": 584,
+    "Unassigned": 6,
+    "Paid Search": 1
+  },
+  "platform_reach_per_year_summary": "Upopolis served approximately 36,998 unique children and family members over 1,048 days (2.9 years) at zero acquisition cost. Peak engagement reached 352 children in a single day. The platform is operated by KHLF without paid marketing \u2014 56% of users arrive via direct visits and 40% via organic search."
+}

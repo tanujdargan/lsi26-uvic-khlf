@@ -42,7 +42,9 @@ HEADER_MAP: dict[str, str] = {
     "Nth day,Average engagement time per active user": "engagement_time_daily",
     "Nth day,Total revenue": "revenue_daily",
     "First user primary channel group (Default channel group),New users": "new_users_by_channel",
+    "First user primary channel group (Default Channel Group),New users": "new_users_by_channel",
     "Session primary channel group (Default channel group),Sessions": "sessions_by_channel",
+    "Session primary channel group (Default Channel Group),Sessions": "sessions_by_channel",
     "Country ID,Active users": "users_by_country",
     "Country,Active users": "users_by_country_top",
     "Nth day,30 days,7 days,1 day": "active_users_trend",
@@ -51,6 +53,7 @@ HEADER_MAP: dict[str, str] = {
     "Event name,Event count": "events",
     "Event name,Key events": "key_events_events",
     "First user primary channel group (Default channel group),Average 120d value": "channel_ltv",
+    "First user primary channel group (Default Channel Group),Average 120d value": "channel_ltv",
     "Item name,Items purchased": "items_purchased",
     "Platform,Key events": "platform_events",
 }

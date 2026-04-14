@@ -1,0 +1,17 @@
+{
+  "model": "Prophet (Meta) \u2014 multiplicative seasonality, CA holidays",
+  "n_train_test_split": {
+    "train": 1018,
+    "test": 30
+  },
+  "test_mae": 89.417,
+  "test_rmse": 96.781,
+  "test_interval_coverage_pct": 10.0,
+  "forward_forecast_90d": {
+    "day_1": 72.01,
+    "day_30": 167.01,
+    "day_90": 94.24,
+    "mean": 125.66,
+    "total_estimated_users": 11309
+  }
+}

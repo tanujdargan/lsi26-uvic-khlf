@@ -1,0 +1,73 @@
+{
+  "model": "LogisticRegression(class_weight=balanced, C=1.0)",
+  "n_train": 733,
+  "n_test": 315,
+  "surge_definition": "14-day rolling mean DAU > 80",
+  "n_surge_days_total": 135,
+  "n_surge_periods": 1,
+  "train_accuracy": 0.6385,
+  "test_accuracy": 0.6222,
+  "test_auc": 0.7161,
+  "test_confusion_matrix": [
+    [
+      172,
+      102
+    ],
+    [
+      17,
+      24
+    ]
+  ],
+  "top_10_predictive_features": [
+    {
+      "feature": "is_summer_break",
+      "coef": -0.9976318778741019,
+      "abs_coef": 0.9976318778741019
+    },
+    {
+      "feature": "is_school_year",
+      "coef": 0.9976318778741012,
+      "abs_coef": 0.9976318778741012
+    },
+    {
+      "feature": "quarter",
+      "coef": -0.9689031804929309,
+      "abs_coef": 0.9689031804929309
+    },
+    {
+      "feature": "month",
+      "coef": 0.9637202644132278,
+      "abs_coef": 0.9637202644132278
+    },
+    {
+      "feature": "days_since_last_holiday",
+      "coef": -0.8899308797586717,
+      "abs_coef": 0.8899308797586717
+    },
+    {
+      "feature": "is_back_to_school",
+      "coef": -0.8174641969819587,
+      "abs_coef": 0.8174641969819587
+    },
+    {
+      "feature": "days_to_next_holiday",
+      "coef": -0.5509173381119046,
+      "abs_coef": 0.5509173381119046
+    },
+    {
+      "feature": "is_march_break",
+      "coef": 0.2108640777208643,
+      "abs_coef": 0.2108640777208643
+    },
+    {
+      "feature": "is_holiday",
+      "coef": -0.20813095573245285,
+      "abs_coef": 0.20813095573245285
+    },
+    {
+      "feature": "is_january_window",
+      "coef": 0.20390005821758528,
+      "abs_coef": 0.20390005821758528
+    }
+  ]
+}
