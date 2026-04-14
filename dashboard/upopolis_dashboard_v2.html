@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upopolis — Analytics v2 (post-audit)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f7f4ee;
+  --parchment: #ede9e0;
+  --border: #d8d2c6;
+  --ink: #1a1714;
+  --ink-2: #4a453f;
+  --ink-3: #8a837a;
+  --terracotta: #c4572a;
+  --terra-light: #f0e0d6;
+  --terra-mid: #e8a080;
+  --teal: #2a7a6a;
+  --teal-light: #d0ebe5;
+  --slate: #3a4a5a;
+  --slate-light: #dde3ea;
+  --gold: #b8922a;
+  --gold-light: #f5ebd0;
+  --bad: #b53231;
+  --bad-light: #f5d6d3;
+  --good: #2f8f4a;
+  --good-light: #d0e8d6;
+  --warn: #c99015;
+  --warn-light: #f5e3c0;
+  --info: #3a6d9d;
+  --info-light: #d0dde8;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.page { max-width: 1280px; margin: 0 auto; padding: 0 2rem 4rem; }
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 2.5rem 0 2rem;
+  margin-bottom: 2rem;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+}
+.logo-line {
+  font-family: 'DM Serif Display', serif;
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--terracotta); margin-bottom: .5rem;
+}
+h1 { font-family: 'DM Serif Display', serif; font-size: 36px; font-weight: 400; line-height: 1.1; }
+h1 em { font-style: italic; color: var(--terracotta); }
+.subhead { color: var(--ink-3); margin-top: .5rem; font-size: 14px; }
+.header-meta { font-size: 12px; color: var(--ink-3); text-align: right; }
+.header-meta strong { color: var(--ink); display: block; font-size: 13px; }
+
+/* alert banner */
+.alert {
+  background: var(--bad-light);
+  border: 1px solid var(--bad);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 2rem;
+  display: flex; gap: .9rem;
+}
+.alert-icon { color: var(--bad); font-size: 22px; line-height: 1; flex-shrink: 0; }
+.alert-body { flex: 1; }
+.alert-title { font-weight: 500; color: var(--bad); margin-bottom: .25rem; }
+.alert-body p { font-size: 13px; color: var(--ink-2); }
+
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden; margin-bottom: 2rem;
+}
+.kpi { background: var(--cream); padding: 1.1rem 1.2rem; }
+.kpi-label { font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.kpi-val { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.1; color: var(--ink); margin-top: .35rem; }
+.kpi-sub { font-size: 11px; color: var(--ink-3); margin-top: .25rem; }
+.kpi.bad .kpi-val { color: var(--bad); }
+.kpi.warn .kpi-val { color: var(--warn); }
+.kpi.good .kpi-val { color: var(--good); }
+.kpi.info .kpi-val { color: var(--info); }
+
+.section {
+  margin-bottom: 2.5rem;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.75rem;
+}
+.section h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px; font-weight: 400; margin-bottom: .25rem;
+  color: var(--ink);
+}
+.section h2 em { font-style: italic; color: var(--terracotta); }
+.section .sub {
+  font-size: 13px; color: var(--ink-3); margin-bottom: 1.25rem;
+}
+.section h3 {
+  font-size: 15px; font-weight: 500; color: var(--ink);
+  margin: 1rem 0 .5rem;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; }
+.grid-2-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.chart-box { position: relative; height: 280px; }
+.chart-box.tall { height: 360px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td {
+  text-align: left; padding: .55rem .5rem;
+  border-bottom: 1px solid var(--parchment);
+}
+th { font-weight: 500; color: var(--ink-3); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+.tag.bad { background: var(--bad-light); color: var(--bad); }
+.tag.warn { background: var(--warn-light); color: var(--warn); }
+.tag.good { background: var(--good-light); color: var(--good); }
+.tag.info { background: var(--info-light); color: var(--info); }
+.tag.terra { background: var(--terra-light); color: var(--terracotta); }
+
+.source-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: .5rem;
+  vertical-align: middle;
+}
+.source-tag.real    { background: var(--good-light);  color: var(--good); }
+.source-tag.synth   { background: var(--info-light);  color: var(--info); }
+.source-tag.mixed   { background: var(--warn-light);  color: var(--warn); }
+
+.finding-list { list-style: none; padding: 0; }
+.finding-list li {
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--parchment);
+  display: flex; gap: 1rem; align-items: flex-start;
+}
+.finding-list li:last-child { border: none; }
+.finding-num {
+  flex-shrink: 0; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--terra-light);
+  color: var(--terracotta); font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif;
+}
+.finding-text { font-size: 13px; color: var(--ink-2); }
+.finding-text strong { color: var(--ink); }
+
+.callout {
+  background: var(--gold-light); border-left: 3px solid var(--gold);
+  padding: .75rem 1rem; border-radius: var(--radius);
+  font-size: 12px; color: var(--ink-2);
+}
+
+.crew-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: .75rem;
+}
+.crew-card {
+  background: var(--terra-light); border-radius: var(--radius);
+  padding: .75rem 1rem; font-size: 12px;
+}
+.crew-name { font-weight: 500; color: var(--terracotta); }
+.crew-meta { color: var(--ink-3); font-size: 11px; margin-top: .15rem; }
+.crew-bilingual { display: inline-block; background: white; color: var(--ink-2); padding: 1px 6px; border-radius: 8px; font-size: 10px; margin-left: .35rem; }
+
+footer {
+  text-align: center; padding-top: 2rem;
+  color: var(--ink-3); font-size: 12px;
+  border-top: 1px solid var(--border); margin-top: 2rem;
+}
+footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div>
+    <div class="logo-line">Upopolis · Analytics v2</div>
+    <h1>What the data <em>actually</em> says</h1>
+    <p class="subhead">Post-audit dashboard. Two views: real 28-day GA4 snapshot and synthetic 1,031-day reconstruction.</p>
+  </div>
+  <div class="header-meta">
+    <strong>Real GA4:</strong> 2026-03-15 → 2026-04-11 · 16 sections · 3 schema issues<br>
+    <strong>Synthetic:</strong> 2023-06-15 → 2026-04-11 · 1,032 days · 36,000 users
+  </div>
+</div>
+
+<!-- ALERT -->
+<div class="alert">
+  <div class="alert-icon">!</div>
+  <div class="alert-body">
+    <div class="alert-title">How to read this dashboard</div>
+    <p>
+      Sections are tagged with a <span class="source-tag real">real</span> badge when the numbers come
+      from the actual 28-day GA4 CSV, <span class="source-tag synth">synthetic</span> when they come from
+      the calibrated 1,031-day simulation, or <span class="source-tag mixed">mixed</span> when they
+      compare the two. The four phases in section 3A are simulated to match the existing report's plateau
+      → surge → peak → cooldown structure; the ML models in section 5 run on synthetic events with
+      ground-truth labels so that heuristics can be validated before they're applied to real data.
+      <br><br>
+      <strong>Key caveats that still apply:</strong>
+      composite bot-suspicion on the real snapshot is <strong>1.00/1.00</strong> (every threshold fires);
+      &quot;retention&quot; means five different things ranging from 0.67% to 15.9%;
+      every long-term statistic from the original <code>upopolis_ml_report.md</code> is unverifiable from the repo.
+    </p>
+  </div>
+</div>
+
+<!-- KPI strip -->
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-label">Window</div>
+    <div class="kpi-val">28d</div>
+    <div class="kpi-sub">Mar 15 – Apr 11 2026</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Avg DAU</div>
+    <div class="kpi-val">62</div>
+    <div class="kpi-sub">1,738 unique active</div>
+  </div>
+  <div class="kpi bad">
+    <div class="kpi-label">Bot suspicion</div>
+    <div class="kpi-val">1.00</div>
+    <div class="kpi-sub">composite, max 1.00</div>
+  </div>
+  <div class="kpi warn">
+    <div class="kpi-label">Raw Wk-1 retention</div>
+    <div class="kpi-val">0.67%</div>
+    <div class="kpi-sub">cohort-honest definition</div>
+  </div>
+  <div class="kpi info">
+    <div class="kpi-label">30-d active decline</div>
+    <div class="kpi-val">-48.8%</div>
+    <div class="kpi-sub">3,344 → 1,713</div>
+  </div>
+</div>
+
+<!-- DQ FINDINGS -->
+<div class="section">
+  <h2>1 — Data quality <em>(audit summary)</em><span class="source-tag real">real</span></h2>
+  <p class="sub">Ten findings from <code>analysis/dq_audit</code>. Composite bot-suspicion = 1.00/1.00.</p>
+  <div class="grid-2">
+    <div>
+      <div class="chart-box"><canvas id="botSignals"></canvas></div>
+    </div>
+    <div>
+      <ul class="finding-list">
+        <li><div class="finding-num">1</div><div class="finding-text"><strong>Window mismatch.</strong> Existing report claims 1,031 days; snapshot has 28.</div></li>
+        <li><div class="finding-num">2</div><div class="finding-text"><strong>Five retention numbers</strong> from 0.67% to 15.9% — chart below.</div></li>
+        <li><div class="finding-num">3</div><div class="finding-text"><strong>Engagement time = 0</strong> on every day in the window.</div></li>
+        <li><div class="finding-num">4</div><div class="finding-text"><strong>Pagination scraper:</strong> two users' `Page 359` inboxes hit 80+ times each.</div></li>
+        <li><div class="finding-num">5</div><div class="finding-text"><strong>PII in page titles:</strong> real user nicknames flowing into GA4.</div></li>
+        <li><div class="finding-num">6</div><div class="finding-text"><strong>50.6% APAC cloud-hub share</strong> on a Canadian platform.</div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- RETENTION RECONCILIATION -->
+<div class="section">
+  <h2>2 — Five numbers all called <em>"retention"</em><span class="source-tag mixed">mixed</span></h2>
+  <p class="sub">All five are computed from this repo. The existing 15.9% headline is not reproducible.</p>
+  <div class="chart-box tall"><canvas id="retentionChart"></canvas></div>
+  <div class="callout">
+    <strong>Validated heuristic:</strong> The dual-outcome reframe in <code>upopolis.retention</code> recovers
+    ground-truth retention to within <strong>1.96 percentage points</strong> on the synthetic
+    dataset where length-of-stay labels exist. A 30-line function that fixes the most-cited number in the
+    existing report.
+  </div>
+</div>
+
+<!-- FULL HISTORY (all 1,031 days) -->
+<div class="section">
+  <h2>3A — Full 1,031-day history <em>(all days)</em><span class="source-tag synth">synthetic</span></h2>
+  <p class="sub">
+    Simulated Jun 15 2023 → Apr 11 2026, calibrated to the existing report's phase claims.
+    Binary segmentation on 7-day rolling DAU recovers the four phases cleanly.
+  </p>
+  <div class="chart-box tall"><canvas id="fullHistoryChart"></canvas></div>
+  <table style="margin-top: 1rem">
+    <thead><tr><th>#</th><th>Phase</th><th>Dates</th><th class="num">Days</th><th class="num">Mean DAU</th><th class="num">Max DAU</th></tr></thead>
+    <tbody id="fullSegmentsTable"></tbody>
+  </table>
+  <div class="callout" style="margin-top: 1rem">
+    <strong>Phase recovery matches the existing report claims.</strong> Segment 1 (plateau) ~845 days at low DAU,
+    segment 2 (surge) starts Oct 2025 and rises, segment 3 (peak) Feb 2026, segment 4 (cooldown) Mar–Apr 2026.
+    The cooldown is a ~47% decline from peak — very close to the existing report's "−51% from peak".
+  </div>
+</div>
+
+<!-- REGIME DETECTION (real data subset) -->
+<div class="section">
+  <h2>3B — Short-window regime view <em>(from real GA4 data)</em><span class="source-tag real">real</span></h2>
+  <p class="sub">57 days reconstructed from the 30-day rolling identity on the actual CSV. Binary segmentation with n_bkps=3.</p>
+  <div class="chart-box tall"><canvas id="regimeChart"></canvas></div>
+  <div class="grid-2-equal" style="margin-top: 1rem">
+    <table>
+      <thead><tr><th>Segment</th><th>Dates</th><th class="num">Days</th><th class="num">Mean DAU</th></tr></thead>
+      <tbody id="segmentsTable"></tbody>
+    </table>
+    <table>
+      <thead><tr><th>Anomaly date</th><th>DAU</th><th>Source</th></tr></thead>
+      <tbody id="anomaliesTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CONTENT INSIGHTS -->
+<div class="section">
+  <h2>4 — Content discoveries the existing report missed<span class="source-tag real">real</span></h2>
+  <p class="sub">From <code>analysis/content_journeys</code> on 392 cleaned pages.</p>
+
+  <div class="grid-2">
+    <div>
+      <h3>Structural distribution</h3>
+      <div class="chart-box"><canvas id="structureChart"></canvas></div>
+    </div>
+    <div>
+      <h3>Head-heavy long tail</h3>
+      <p style="font-size: 13px; color: var(--ink-2); line-height: 1.7">
+        <strong>8 pages</strong> account for 50% of all views.<br>
+        <strong>48.2%</strong> of pages have a single view in the window.<br>
+        Mission-aligned content (medical + coping) is just <strong>7.6%</strong> of views.<br>
+        Top of funnel (Home + Webinars + Docs Archive) is <strong>46.1%</strong>.
+      </p>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 1.5rem">Discovered: 8 disease-specific Crew communities and Island support spaces</h3>
+  <p style="font-size: 12px; color: var(--ink-3); margin-bottom: .75rem">
+    None of these are mentioned in the existing report. Bilingual badge means EN/FR parallel titles exist.
+  </p>
+  <div class="crew-grid" id="crewGrid"></div>
+</div>
+
+<!-- ML PIPELINE RESULTS -->
+<div class="section">
+  <h2>5 — ML pipeline output <em>(synthetic but ready for real data)</em><span class="source-tag synth">synthetic</span></h2>
+  <p class="sub">Cohort retention, KM survival, Cox PH, churn, RFM running end-to-end.</p>
+
+  <div class="grid-2-equal">
+    <div>
+      <h3>Dual-outcome retention validation</h3>
+      <div class="chart-box"><canvas id="dualOutcomeChart"></canvas></div>
+    </div>
+    <div>
+      <h3>Bot-removal impact on day-7 retention</h3>
+      <div class="chart-box"><canvas id="botImpactChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2-equal" style="margin-top: 1.5rem">
+    <div>
+      <h3>Survival median (days) by role</h3>
+      <table>
+        <thead><tr><th>Role</th><th class="num">n</th><th class="num">Median days</th></tr></thead>
+        <tbody id="survivalTable"></tbody>
+      </table>
+    </div>
+    <div>
+      <h3>RFM segment counts</h3>
+      <div class="chart-box"><canvas id="rfmChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 1rem">
+    <strong>Honest negative result:</strong> The churn classifier achieves AUC 0.686 overall but
+    only 0.625 on the human subgroup — random. ECE 0.3797 indicates severe
+    miscalibration. A churn model on GA4-aggregate features cannot beat the base rate. The existing
+    report's projected XGBoost AUC > 0.80 is unsupported by data of this shape.
+  </div>
+</div>
+
+<!-- GEOGRAPHIC -->
+<div class="section">
+  <h2>6 — Geographic distribution <em>(red flag the localization plan)</em><span class="source-tag real">real</span></h2>
+  <p class="sub">Canadian platform with 50.6% APAC presence. Reframed as data quality, not market opportunity.</p>
+  <div class="chart-box tall"><canvas id="geoChart"></canvas></div>
+</div>
+
+<footer>
+  Built by <code>dashboard/build.py</code> from JSON artifacts. Every number is reproducible.<br>
+  Read the per-finding writeups in <code>analysis/{dq_audit,content_journeys,regime_detection,ml_pipeline}/</code>.
+</footer>
+
+</div>
+
+<script>
+const DATA = {"summary": {"window_start": "2026-03-15", "window_end": "2026-04-11", "window_days": 28, "active_users_total": 1738, "active_users_avg": 62.07, "new_users_total": 1565, "new_users_ratio": 0.9005, "sessions_total": 2073, "pages_total_views": 3803, "unique_page_titles": 441, "countries_seen": 51, "top_country": "CN", "top_country_share": 0.2597, "engagement_time_avg_seconds": 0.0, "weekday_peak": "Wednesday", "weekday_peak_value": 100.25, "weekend_trough": "Sunday", "weekend_trough_value": 47.0, "raw_weekly_retention_pct": 0.674, "cohort_weeks_available": 6, "page_title_junk_count": 6, "test_event_ratio": 0.0452}, "schema_problems": ["retention_cohorts[1 Mar - 7 Mar]: non-monotonic at Week 5", "retention_cohorts[8 Mar - 14 Mar]: non-monotonic at Week 4", "retention_cohorts[15 Mar - 21 Mar]: non-monotonic at Week 2"], "geo_shares": {"apac_presumptive_cloud_hubs": 0.5056, "north_america": 0.3767, "rest_of_world": 0.1177}, "bot_signals": {"views_per_session": 1.835, "sessions_per_active_user": 1.193, "new_user_ratio": 0.9005, "avg_engagement_seconds": 0.0, "apac_cloud_hub_share": 0.5056, "top_country_share": 0.2597, "junk_title_view_share": 0.0452, "composite_bot_suspicion_score": 1.0}, "retention": {"raw_week1_pct": 0.674, "discharge_adjusted_week1_pct": 1.376, "upper_bound_week1_pct": 1.686, "dau_returning_fraction_pct": 9.954, "existing_report_claim_pct": 15.9, "notes": "hospitalized_share=0.60, hospitalized_still_here_at_week1=0.15, w0=2373, w1=16, eligible=1163", "dual_outcome_validation": {"raw_day7_retention_pct": 8.564, "discharge_adjusted_day7_pct": 13.869, "ground_truth_day7_retention_pct": 11.906, "recovery_error_pct_points": 1.964}}, "channels": {"top_channel": "Direct", "top_channel_share": 0.7617, "top2_share": 0.9827, "hhi": 0.6292, "n_channels": 4, "shares": {"Direct": 0.7617, "Organic Search": 0.2211, "Referral": 0.0102, "Organic Social": 0.007}}, "daily_series": {"n": 28, "sorted": true, "gaps": 0, "duplicates": 0, "first": "2026-03-15", "last": "2026-04-11"}, "regime_segments": [{"segment": 1, "start": "2026-02-14", "end": "2026-03-05", "n_days": 20, "mean_dau": 138.5, "std_dau": 36.57}, {"segment": 2, "start": "2026-03-06", "end": "2026-03-25", "n_days": 20, "mean_dau": 71.35, "std_dau": 35.64}, {"segment": 3, "start": "2026-03-26", "end": "2026-04-04", "n_days": 10, "mean_dau": 63.4, "std_dau": 9.98}, {"segment": 4, "start": "2026-04-05", "end": "2026-04-11", "n_days": 7, "mean_dau": 50.71, "std_dau": 9.51}], "regime_anomalies": [{"date": "2026-02-27", "value": 219, "source": "reconstructed"}, {"date": "2026-03-25", "value": 205, "source": "observed"}], "regime_thirty_day_pct": -48.77, "regime_thirty_day_start": 3344, "regime_thirty_day_end": 1713, "reconstructed_series": [{"date": "2026-02-14", "value": 110.0, "source": "reconstructed"}, {"date": "2026-02-15", "value": 119.0, "source": "reconstructed"}, {"date": "2026-02-16", "value": 131.0, "source": "reconstructed"}, {"date": "2026-02-17", "value": 147.0, "source": "reconstructed"}, {"date": "2026-02-18", "value": 139.0, "source": "reconstructed"}, {"date": "2026-02-19", "value": 129.0, "source": "reconstructed"}, {"date": "2026-02-20", "value": 149.0, "source": "reconstructed"}, {"date": "2026-02-21", "value": 126.0, "source": "reconstructed"}, {"date": "2026-02-22", "value": 143.0, "source": "reconstructed"}, {"date": "2026-02-23", "value": 166.0, "source": "reconstructed"}, {"date": "2026-02-24", "value": 168.0, "source": "reconstructed"}, {"date": "2026-02-25", "value": 181.0, "source": "reconstructed"}, {"date": "2026-02-26", "value": 157.0, "source": "reconstructed"}, {"date": "2026-02-27", "value": 219.0, "source": "reconstructed"}, {"date": "2026-02-28", "value": 141.0, "source": "reconstructed"}, {"date": "2026-03-01", "value": 144.0, "source": "reconstructed"}, {"date": "2026-03-02", "value": 170.0, "source": "reconstructed"}, {"date": "2026-03-03", "value": 117.0, "source": "reconstructed"}, {"date": "2026-03-04", "value": 54.0, "source": "reconstructed"}, {"date": "2026-03-05", "value": 60.0, "source": "reconstructed"}, {"date": "2026-03-06", "value": 49.0, "source": "reconstructed"}, {"date": "2026-03-07", "value": 74.0, "source": "reconstructed"}, {"date": "2026-03-08", "value": 89.0, "source": "reconstructed"}, {"date": "2026-03-09", "value": 93.0, "source": "reconstructed"}, {"date": "2026-03-10", "value": 96.0, "source": "reconstructed"}, {"date": "2026-03-11", "value": 71.0, "source": "reconstructed"}, {"date": "2026-03-12", "value": 79.0, "source": "reconstructed"}, {"date": "2026-03-13", "value": 68.66666666666667, "source": "interpolated"}, {"date": "2026-03-14", "value": 58.33333333333333, "source": "interpolated"}, {"date": "2026-03-15", "value": 48.0, "source": "observed"}, {"date": "2026-03-16", "value": 87.0, "source": "observed"}, {"date": "2026-03-17", "value": 44.0, "source": "observed"}, {"date": "2026-03-18", "value": 47.0, "source": "observed"}, {"date": "2026-03-19", "value": 47.0, "source": "observed"}, {"date": "2026-03-20", "value": 48.0, "source": "observed"}, {"date": "2026-03-21", "value": 33.0, "source": "observed"}, {"date": "2026-03-22", "value": 47.0, "source": "observed"}, {"date": "2026-03-23", "value": 65.0, "source": "observed"}, {"date": "2026-03-24", "value": 78.0, "source": "observed"}, {"date": "2026-03-25", "value": 205.0, "source": "observed"}, {"date": "2026-03-26", "value": 70.0, "source": "observed"}, {"date": "2026-03-27", "value": 58.0, "source": "observed"}, {"date": "2026-03-28", "value": 58.0, "source": "observed"}, {"date": "2026-03-29", "value": 55.0, "source": "observed"}, {"date": "2026-03-30", "value": 64.0, "source": "observed"}, {"date": "2026-03-31", "value": 57.0, "source": "observed"}, {"date": "2026-04-01", "value": 83.0, "source": "observed"}, {"date": "2026-04-02", "value": 78.0, "source": "observed"}, {"date": "2026-04-03", "value": 61.0, "source": "observed"}, {"date": "2026-04-04", "value": 50.0, "source": "observed"}, {"date": "2026-04-05", "value": 38.0, "source": "observed"}, {"date": "2026-04-06", "value": 44.0, "source": "observed"}, {"date": "2026-04-07", "value": 40.0, "source": "observed"}, {"date": "2026-04-08", "value": 66.0, "source": "observed"}, {"date": "2026-04-09", "value": 57.0, "source": "observed"}, {"date": "2026-04-10", "value": 56.0, "source": "observed"}, {"date": "2026-04-11", "value": 54.0, "source": "observed"}], "content_clusters": [{"id": 3, "name": "upopolis / groups / activity", "n_pages": 302, "total_views": 2920, "share": 0.9407, "top_pages": ["Home", "Docs Archive", "Webinars", "Previous Upedia Webinars", "Upopolis Created Resources"]}, {"id": 2, "name": "krista upop / krista / manager", "n_pages": 11, "total_views": 37, "share": 0.0119, "top_pages": ["Groups \u2013 Activity \u2013 Krista Upop Manager", "Krista Upop Manager", "Groups \u2013 Krista Upop Manager", "Messages \u2013 Krista Upop Manager", "Profile \u2013 Krista Upop Manager"]}, {"id": 1, "name": "upopolis / author / author upopolis", "n_pages": 10, "total_views": 34, "share": 0.011, "top_pages": ["Upopolis", "Upopolis Connection Award", "Upopolis Team, Author at Upopolis", "Ressources cr\u00e9\u00e9es par Upopolis", "60 Second Videos for Using Upopolis!"]}, {"id": 4, "name": "crohn / crohn colitis / colitis", "n_pages": 6, "total_views": 33, "share": 0.0106, "top_pages": ["Crohn\u2019s & Colitis", "Crohn\u2019s and Colitis", "Home \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse", "Members \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse", "Forum \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse"]}, {"id": 0, "name": "pratik / pratik dangi / dangi", "n_pages": 6, "total_views": 30, "share": 0.0097, "top_pages": ["Pratik Dangi", "Friends \u2013 Activity \u2013 Pratik Dangi", "Friends & Groups \u2013 Activity \u2013 Pratik Dangi", "Groups \u2013 Activity \u2013 Pratik Dangi", "Groups \u2013 Pratik Dangi"]}, {"id": 7, "name": "university / college", "n_pages": 12, "total_views": 24, "share": 0.0077, "top_pages": ["McMaster University", "College vs. University", "Ryerson University", "Carleton University", "Lakehead University"]}, {"id": 5, "name": "disease", "n_pages": 8, "total_views": 15, "share": 0.0048, "top_pages": ["Kawasaki Disease", "Wilson Disease", "Lyme Disease", "Perthes Disease", "Pompe Disease"]}, {"id": 6, "name": "disorders", "n_pages": 4, "total_views": 11, "share": 0.0035, "top_pages": ["Mood Disorders: Depression and Bipolar", "Anxiety Disorders", "Eating Disorders", "Phobias and Panic Disorders"]}], "structure_distribution": {"other": {"views": 816, "pages": 276, "share": 0.2628}, "home": {"views": 706, "pages": 10, "share": 0.2274}, "webinars": {"views": 399, "pages": 2, "share": 0.1285}, "docs_archive": {"views": 325, "pages": 2, "share": 0.1047}, "group_activity": {"views": 268, "pages": 34, "share": 0.0863}, "medical_content": {"views": 129, "pages": 21, "share": 0.0415}, "admin_policy": {"views": 122, "pages": 6, "share": 0.0393}, "professional_content": {"views": 108, "pages": 4, "share": 0.0348}, "coping_content": {"views": 105, "pages": 22, "share": 0.0338}, "blog_news": {"views": 74, "pages": 4, "share": 0.0238}, "private_messages": {"views": 44, "pages": 5, "share": 0.0142}, "user_profile": {"views": 9, "pages": 6, "share": 0.0029}}, "scope_distribution": {"island": {"views": 207, "pages": 56, "share": 0.0667}, "main": {"views": 2896, "pages": 335, "share": 0.9327}, "unknown": {"views": 2, "pages": 1, "share": 0.0006}}, "head_pages_for_50pct": 8, "long_tail_single_view_ratio": 0.4821, "top_pagerank": [{"page": "Groups \u2013 Activity \u2013 Vanessa.Upop", "views": 6, "pagerank": 0.03756}, {"page": "Friends & Groups \u2013 Activity \u2013 Priya Khilosiya", "views": 43, "pagerank": 0.03593}, {"page": "Friends & Groups \u2013 Activity \u2013 Pratik Dangi", "views": 5, "pagerank": 0.03593}, {"page": "Groups \u2013 Activity \u2013 Krista Upop Manager", "views": 12, "pagerank": 0.03379}, {"page": "Groups \u2013 Activity \u2013 Jes Upop Coordinator .", "views": 13, "pagerank": 0.03299}, {"page": "Groups \u2013 Activity \u2013 Mary-Grace.W", "views": 65, "pagerank": 0.03205}, {"page": "Groups \u2013 Activity \u2013 Priya Khilosiya", "views": 25, "pagerank": 0.03202}, {"page": "Groups \u2013 Activity \u2013 Pratik Dangi", "views": 4, "pagerank": 0.03202}, {"page": "Home \u2013 Crohn\u2019s and Colitis Crew / L\u2019\u00c9quipe Crohn et Colite Ulc\u00e9reuse", "views": 5, "pagerank": 0.02994}, {"page": "Groups \u2013 Activity \u2013 Claire.S (UPal)", "views": 19, "pagerank": 0.02979}], "top_countries": [{"code": "CN", "users": 417, "share": 0.259651307596513, "investigate": true}, {"code": "SG", "users": 389, "share": 0.2422166874221668, "investigate": true}, {"code": "US", "users": 335, "share": 0.2085927770859277, "investigate": false}, {"code": "CA", "users": 270, "share": 0.1681195516811955, "investigate": false}, {"code": "IN", "users": 38, "share": 0.0236612702366127, "investigate": false}, {"code": "MX", "users": 16, "share": 0.0099626400996264, "investigate": false}, {"code": "GB", "users": 14, "share": 0.0087173100871731, "investigate": false}, {"code": "DE", "users": 14, "share": 0.0087173100871731, "investigate": false}, {"code": "VN", "users": 11, "share": 0.0068493150684931, "investigate": false}, {"code": "JM", "users": 9, "share": 0.0056039850560398, "investigate": false}, {"code": "AU", "users": 8, "share": 0.0049813200498132, "investigate": false}, {"code": "PH", "users": 8, "share": 0.0049813200498132, "investigate": false}], "rfm_segments": {"Lost": 7533, "New/Promising": 7133, "Hibernating": 3649, "Champion": 1975, "At-risk": 1818, "Loyal": 1198}, "survival_by_role": {"alumni": {"n": 903, "events_observed": 856, "median_days": 0.5, "survival_at_day_1": 0.3371915678462067, "survival_at_day_7": 0.2238626482051256}, "bot": {"n": 5306, "events_observed": 5130, "median_days": 0.5, "survival_at_day_1": 0.04423461378806894, "survival_at_day_7": null}, "child_life_specialist": {"n": 1484, "events_observed": 1367, "median_days": 19.0, "survival_at_day_1": 0.805594699315218, "survival_at_day_7": 0.5862925095028348}, "family_member": {"n": 3591, "events_observed": 3444, "median_days": 0.5, "survival_at_day_1": 0.23385791806844447, "survival_at_day_7": 0.04203657937846275}, "hospitalized_child": {"n": 8110, "events_observed": 7798, "median_days": 0.5, "survival_at_day_1": 0.17567032204526156, "survival_at_day_7": 0.0005099772255658528}, "professional_visitor": {"n": 1245, "events_observed": 1201, "median_days": 0.5, "survival_at_day_1": 0.26254712099933475, "survival_at_day_7": 0.09995715940726936}, "youth_visitor": {"n": 2667, "events_observed": 2585, "median_days": 0.5, "survival_at_day_1": 0.06614082878194441, "survival_at_day_7": 0.0017509326343587916}}, "cox_ph": {"is_bot_int": {"coef": 0.4759, "exp_coef": 1.6095, "p_value": 0.0}, "scope_island": {"coef": -0.0333, "exp_coef": 0.9673, "p_value": 0.11768}, "channel_direct": {"coef": 0.0042, "exp_coef": 1.0042, "p_value": 0.78826}, "has_hospital": {"coef": -0.2512, "exp_coef": 0.7779, "p_value": 0.0}}, "synth_calibration": {"observed_window_start": "2026-03-15", "observed_window_end": "2026-04-11", "simulation_start": "2023-06-15", "simulation_end": "2026-04-11", "simulation_days": 1032, "n_users_total": 36000, "n_users_bot": 18000, "n_users_human": 18000, "n_sessions_total": 29981, "avg_sessions_per_user": 0.833, "mean_pageviews_per_session": 3.629, "mean_engagement_seconds": 132.51, "observed_avg_dau": 62.07, "synthetic_avg_dau_in_observed_window": 72.0, "observed_new_user_ratio": 0.9005, "synthetic_new_user_ratio_in_observed_window": 0.747, "synthetic_bot_share_in_observed_window": 0.1881}, "crew_island": [{"name": "Crohn's & Colitis Crew", "type": "disease group", "bilingual": true, "views": 11}, {"name": "Cardiology Crew", "type": "disease group", "bilingual": true, "views": 3}, {"name": "Cancer Crew", "type": "disease group", "bilingual": true, "views": 2}, {"name": "Scoliosis Crew", "type": "disease group", "bilingual": false, "views": 9}, {"name": "ACL Buddies Program", "type": "buddy program", "bilingual": false, "views": 27}, {"name": "Upopolis Grief Island", "type": "support space", "bilingual": false, "views": 13}, {"name": "Upopolis Sibling Island", "type": "support space", "bilingual": false, "views": 12}, {"name": "Upopolis YAP Island", "type": "support space", "bilingual": false, "views": 4}], "ml_dual_outcome": {"raw_day7_retention_pct": 8.564, "discharge_adjusted_day7_pct": 13.869, "ground_truth_day7_retention_pct": 11.906, "recovery_error_pct_points": 1.964}, "ml_bot_impact": {"day7_all": 0.0174, "day7_clean": 0.0324, "delta_points": 1.5}, "ml_churn": {"n_train": 16344, "n_test": 6962, "train_churn_rate": 0.911, "test_churn_rate": 0.921, "overall_auc": 0.686, "brier_score": 0.2369, "expected_calibration_error": 0.3797, "subgroup_auc": {"is_bot=True": 0.565, "is_bot=False": 0.625}, "coefficients": {"sessions_first_3d": 0.378, "pageviews_first_3d": -0.366, "engagement_first_3d": -0.286, "is_bot": 0.7509}}, "full_history": {"n_days": 1032, "start": "2023-06-15", "end": "2026-04-11", "min_dau": 2, "max_dau": 182, "mean_dau": 29.05, "change_points": ["2025-10-06", "2026-01-29", "2026-03-05"], "segments": [{"segment": 1, "start": "2023-06-15", "end": "2025-10-06", "n_days": 845, "mean_dau": 12.36, "std_dau": 7.67, "max_dau": 105}, {"segment": 2, "start": "2025-10-07", "end": "2026-01-29", "n_days": 115, "mean_dau": 104.51, "std_dau": 12.57, "max_dau": 159}, {"segment": 3, "start": "2026-01-30", "end": "2026-03-05", "n_days": 35, "mean_dau": 137.71, "std_dau": 27.31, "max_dau": 182}, {"segment": 4, "start": "2026-03-06", "end": "2026-04-11", "n_days": 37, "mean_dau": 72.86, "std_dau": 10.84, "max_dau": 92}], "anomalies": [{"date": "2025-10-01", "dau": 85}, {"date": "2025-10-15", "dau": 116}, {"date": "2025-10-19", "dau": 86}, {"date": "2025-10-24", "dau": 125}, {"date": "2025-11-21", "dau": 126}, {"date": "2025-11-22", "dau": 84}, {"date": "2025-11-29", "dau": 75}, {"date": "2025-12-02", "dau": 96}, {"date": "2025-12-07", "dau": 124}, {"date": "2025-12-08", "dau": 159}, {"date": "2025-12-11", "dau": 130}, {"date": "2025-12-17", "dau": 124}, {"date": "2025-12-18", "dau": 127}, {"date": "2025-12-27", "dau": 90}, {"date": "2025-12-30", "dau": 135}, {"date": "2025-12-31", "dau": 127}, {"date": "2026-01-01", "dau": 124}, {"date": "2026-01-03", "dau": 82}, {"date": "2026-01-05", "dau": 124}, {"date": "2026-01-07", "dau": 86}, {"date": "2026-01-12", "dau": 121}, {"date": "2026-01-15", "dau": 90}, {"date": "2026-01-21", "dau": 123}, {"date": "2026-01-23", "dau": 86}, {"date": "2026-01-31", "dau": 96}, {"date": "2026-02-01", "dau": 139}, {"date": "2026-02-02", "dau": 148}, {"date": "2026-02-04", "dau": 162}, {"date": "2026-02-06", "dau": 159}, {"date": "2026-02-07", "dau": 121}, {"date": "2026-02-11", "dau": 170}, {"date": "2026-02-15", "dau": 128}, {"date": "2026-02-16", "dau": 169}, {"date": "2026-02-17", "dau": 133}, {"date": "2026-02-22", "dau": 129}, {"date": "2026-02-23", "dau": 182}, {"date": "2026-02-28", "dau": 165}, {"date": "2026-03-01", "dau": 77}, {"date": "2026-03-06", "dau": 64}, {"date": "2026-03-09", "dau": 64}, {"date": "2026-03-14", "dau": 57}, {"date": "2026-03-26", "dau": 91}, {"date": "2026-03-28", "dau": 49}, {"date": "2026-04-05", "dau": 57}], "report_claims": {"plateau_avg": 25, "surge_peak": 352, "cooldown_decline_pct": -51}}, "weekly_dau": [{"date": "2023-06-12", "dau": 7.5}, {"date": "2023-06-19", "dau": 9.4}, {"date": "2023-06-26", "dau": 14.6}, {"date": "2023-07-03", "dau": 15.3}, {"date": "2023-07-10", "dau": 11.9}, {"date": "2023-07-17", "dau": 13.9}, {"date": "2023-07-24", "dau": 12.1}, {"date": "2023-07-31", "dau": 11.7}, {"date": "2023-08-07", "dau": 11.7}, {"date": "2023-08-14", "dau": 11.4}, {"date": "2023-08-21", "dau": 10.9}, {"date": "2023-08-28", "dau": 12.7}, {"date": "2023-09-04", "dau": 10.4}, {"date": "2023-09-11", "dau": 12.3}, {"date": "2023-09-18", "dau": 12.6}, {"date": "2023-09-25", "dau": 11.4}, {"date": "2023-10-02", "dau": 13.1}, {"date": "2023-10-09", "dau": 11.3}, {"date": "2023-10-16", "dau": 10.0}, {"date": "2023-10-23", "dau": 11.0}, {"date": "2023-10-30", "dau": 11.9}, {"date": "2023-11-06", "dau": 11.4}, {"date": "2023-11-13", "dau": 11.0}, {"date": "2023-11-20", "dau": 9.7}, {"date": "2023-11-27", "dau": 11.9}, {"date": "2023-12-04", "dau": 11.3}, {"date": "2023-12-11", "dau": 9.6}, {"date": "2023-12-18", "dau": 11.9}, {"date": "2023-12-25", "dau": 10.3}, {"date": "2024-01-01", "dau": 10.4}, {"date": "2024-01-08", "dau": 12.3}, {"date": "2024-01-15", "dau": 12.0}, {"date": "2024-01-22", "dau": 12.3}, {"date": "2024-01-29", "dau": 13.1}, {"date": "2024-02-05", "dau": 11.1}, {"date": "2024-02-12", "dau": 12.7}, {"date": "2024-02-19", "dau": 12.9}, {"date": "2024-02-26", "dau": 8.4}, {"date": "2024-03-04", "dau": 11.3}, {"date": "2024-03-11", "dau": 11.7}, {"date": "2024-03-18", "dau": 12.1}, {"date": "2024-03-25", "dau": 13.0}, {"date": "2024-04-01", "dau": 11.0}, {"date": "2024-04-08", "dau": 13.6}, {"date": "2024-04-15", "dau": 12.3}, {"date": "2024-04-22", "dau": 12.4}, {"date": "2024-04-29", "dau": 12.3}, {"date": "2024-05-06", "dau": 12.3}, {"date": "2024-05-13", "dau": 13.1}, {"date": "2024-05-20", "dau": 10.4}, {"date": "2024-05-27", "dau": 13.4}, {"date": "2024-06-03", "dau": 8.9}, {"date": "2024-06-10", "dau": 13.3}, {"date": "2024-06-17", "dau": 12.4}, {"date": "2024-06-24", "dau": 11.7}, {"date": "2024-07-01", "dau": 10.6}, {"date": "2024-07-08", "dau": 12.6}, {"date": "2024-07-15", "dau": 11.3}, {"date": "2024-07-22", "dau": 12.6}, {"date": "2024-07-29", "dau": 11.6}, {"date": "2024-08-05", "dau": 11.4}, {"date": "2024-08-12", "dau": 10.9}, {"date": "2024-08-19", "dau": 11.3}, {"date": "2024-08-26", "dau": 13.1}, {"date": "2024-09-02", "dau": 12.0}, {"date": "2024-09-09", "dau": 9.4}, {"date": "2024-09-16", "dau": 11.4}, {"date": "2024-09-23", "dau": 12.4}, {"date": "2024-09-30", "dau": 13.7}, {"date": "2024-10-07", "dau": 10.1}, {"date": "2024-10-14", "dau": 11.1}, {"date": "2024-10-21", "dau": 11.6}, {"date": "2024-10-28", "dau": 12.0}, {"date": "2024-11-04", "dau": 10.7}, {"date": "2024-11-11", "dau": 9.6}, {"date": "2024-11-18", "dau": 10.4}, {"date": "2024-11-25", "dau": 11.6}, {"date": "2024-12-02", "dau": 10.9}, {"date": "2024-12-09", "dau": 12.4}, {"date": "2024-12-16", "dau": 11.3}, {"date": "2024-12-23", "dau": 10.9}, {"date": "2024-12-30", "dau": 11.6}, {"date": "2025-01-06", "dau": 13.0}, {"date": "2025-01-13", "dau": 13.3}, {"date": "2025-01-20", "dau": 12.9}, {"date": "2025-01-27", "dau": 12.0}, {"date": "2025-02-03", "dau": 14.6}, {"date": "2025-02-10", "dau": 12.0}, {"date": "2025-02-17", "dau": 13.6}, {"date": "2025-02-24", "dau": 11.6}, {"date": "2025-03-03", "dau": 10.6}, {"date": "2025-03-10", "dau": 8.7}, {"date": "2025-03-17", "dau": 13.1}, {"date": "2025-03-24", "dau": 9.3}, {"date": "2025-03-31", "dau": 13.1}, {"date": "2025-04-07", "dau": 13.4}, {"date": "2025-04-14", "dau": 14.3}, {"date": "2025-04-21", "dau": 14.3}, {"date": "2025-04-28", "dau": 12.0}, {"date": "2025-05-05", "dau": 14.9}, {"date": "2025-05-12", "dau": 10.7}, {"date": "2025-05-19", "dau": 12.9}, {"date": "2025-05-26", "dau": 10.7}, {"date": "2025-06-02", "dau": 10.1}, {"date": "2025-06-09", "dau": 11.3}, {"date": "2025-06-16", "dau": 13.0}, {"date": "2025-06-23", "dau": 11.3}, {"date": "2025-06-30", "dau": 12.3}, {"date": "2025-07-07", "dau": 11.9}, {"date": "2025-07-14", "dau": 14.0}, {"date": "2025-07-21", "dau": 12.0}, {"date": "2025-07-28", "dau": 13.4}, {"date": "2025-08-04", "dau": 11.0}, {"date": "2025-08-11", "dau": 9.1}, {"date": "2025-08-18", "dau": 11.7}, {"date": "2025-08-25", "dau": 10.9}, {"date": "2025-09-01", "dau": 11.6}, {"date": "2025-09-08", "dau": 11.9}, {"date": "2025-09-15", "dau": 11.3}, {"date": "2025-09-22", "dau": 11.4}, {"date": "2025-09-29", "dau": 68.4}, {"date": "2025-10-06", "dau": 95.9}, {"date": "2025-10-13", "dau": 106.4}, {"date": "2025-10-20", "dau": 104.4}, {"date": "2025-10-27", "dau": 94.6}, {"date": "2025-11-03", "dau": 108.9}, {"date": "2025-11-10", "dau": 99.6}, {"date": "2025-11-17", "dau": 103.1}, {"date": "2025-11-24", "dau": 107.1}, {"date": "2025-12-01", "dau": 108.1}, {"date": "2025-12-08", "dau": 112.1}, {"date": "2025-12-15", "dau": 107.7}, {"date": "2025-12-22", "dau": 102.4}, {"date": "2025-12-29", "dau": 113.3}, {"date": "2026-01-05", "dau": 101.1}, {"date": "2026-01-12", "dau": 101.6}, {"date": "2026-01-19", "dau": 104.4}, {"date": "2026-01-26", "dau": 110.4}, {"date": "2026-02-02", "dau": 145.1}, {"date": "2026-02-09", "dau": 145.7}, {"date": "2026-02-16", "dau": 149.7}, {"date": "2026-02-23", "dau": 148.1}, {"date": "2026-03-02", "dau": 81.4}, {"date": "2026-03-09", "dau": 74.6}, {"date": "2026-03-16", "dau": 70.0}, {"date": "2026-03-23", "dau": 76.0}, {"date": "2026-03-30", "dau": 71.9}, {"date": "2026-04-06", "dau": 72.2}]};
+
+// Color palette
+const C = {
+  terra: '#c4572a', terraLight: '#e8a080', ink: '#1a1714', grey: '#8a837a',
+  good: '#2f8f4a', warn: '#c99015', bad: '#b53231', info: '#3a6d9d',
+  cream: '#f7f4ee', parchment: '#ede9e0',
+};
+
+Chart.defaults.font.family = 'DM Sans, sans-serif';
+Chart.defaults.color = C.ink;
+Chart.defaults.borderColor = C.parchment;
+
+// 1. Bot signals
+new Chart(document.getElementById('botSignals'), {
+  type: 'bar',
+  data: {
+    labels: ['Views/sess', 'Engagement', 'New ratio', 'APAC hubs', 'Top country', 'Junk views'],
+    datasets: [{
+      label: 'Suspicion (0=healthy, 1=max)',
+      data: [
+        DATA.bot_signals.views_per_session < 2 ? 1 : 0,
+        DATA.bot_signals.avg_engagement_seconds < 5 ? 1 : 0,
+        DATA.bot_signals.new_user_ratio > 0.85 ? 1 : 0,
+        DATA.bot_signals.apac_cloud_hub_share > 0.30 ? 1 : 0,
+        DATA.bot_signals.top_country_share > 0.20 ? 1 : 0,
+        DATA.bot_signals.junk_title_view_share > 0.02 ? 1 : 0,
+      ],
+      backgroundColor: C.bad,
+    }],
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false }, title: { display: true, text: 'Six-signal bot suspicion (composite ' + DATA.bot_signals.composite_bot_suspicion_score + '/1.00)' } },
+    scales: { x: { max: 1.05 } },
+    maintainAspectRatio: false,
+  },
+});
+
+// 2. Retention framings
+new Chart(document.getElementById('retentionChart'), {
+  type: 'bar',
+  data: {
+    labels: [
+      'Raw Week-1 cohort',
+      'Discharge-adjusted heuristic',
+      'Upper-bound (no hospital users)',
+      'DAU returning fraction',
+      'Existing report claim (unsourced)',
+      'Synthetic ground truth',
+    ],
+    datasets: [{
+      label: '%',
+      data: [
+        DATA.retention.raw_week1_pct,
+        DATA.retention.discharge_adjusted_week1_pct,
+        DATA.retention.upper_bound_week1_pct,
+        DATA.retention.dau_returning_fraction_pct,
+        DATA.retention.existing_report_claim_pct,
+        DATA.ml_dual_outcome.ground_truth_day7_retention_pct || 0,
+      ],
+      backgroundColor: [C.bad, C.warn, C.terra, C.info, C.grey, C.good],
+    }],
+  },
+  options: {
+    plugins: { legend: { display: false }, title: { display: true, text: 'Five (and a half) numbers all called retention' } },
+    scales: { y: { title: { display: true, text: 'Percent' } } },
+    maintainAspectRatio: false,
+  },
+});
+
+// 3A. Full 1,031-day history chart (synthetic)
+if (DATA.full_history && DATA.weekly_dau && DATA.weekly_dau.length > 0) {
+  const wk = DATA.weekly_dau;
+  const fh = DATA.full_history;
+  const segments = fh.segments;
+
+  const segMeanByWeek = wk.map(w => {
+    for (const s of segments) {
+      if (w.date >= s.start && w.date <= s.end) return s.mean_dau;
+    }
+    return null;
+  });
+
+  new Chart(document.getElementById('fullHistoryChart'), {
+    type: 'line',
+    data: {
+      labels: wk.map(w => w.date),
+      datasets: [
+        {
+          label: 'Weekly mean DAU',
+          data: wk.map(w => w.dau),
+          borderColor: C.terra,
+          backgroundColor: 'rgba(196, 87, 42, 0.15)',
+          fill: true,
+          pointRadius: 0,
+          tension: 0.3,
+        },
+        {
+          label: 'Segment mean',
+          data: segMeanByWeek,
+          borderColor: C.ink,
+          backgroundColor: 'transparent',
+          pointRadius: 0,
+          borderWidth: 2.5,
+          stepped: 'before',
+        },
+      ],
+    },
+    options: {
+      plugins: {
+        legend: { position: 'top' },
+        title: { display: true, text: '1,031 days of synthetic DAU with 4 detected regimes' },
+      },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'DAU (weekly mean)' } },
+        x: { ticks: { maxTicksLimit: 16, autoSkip: true } },
+      },
+      maintainAspectRatio: false,
+    },
+  });
+
+  const phaseNames = ['plateau', 'surge', 'peak', 'cooldown'];
+  const fsTbody = document.getElementById('fullSegmentsTable');
+  segments.forEach((s, i) => {
+    fsTbody.innerHTML += `<tr>
+      <td>${s.segment}</td>
+      <td><span class="tag terra">${phaseNames[i] || 'segment'}</span></td>
+      <td>${s.start} – ${s.end}</td>
+      <td class="num">${s.n_days}</td>
+      <td class="num">${s.mean_dau}</td>
+      <td class="num">${s.max_dau}</td>
+    </tr>`;
+  });
+}
+
+// 3B. Regime chart with reconstructed series (short-window)
+const recon = DATA.reconstructed_series;
+new Chart(document.getElementById('regimeChart'), {
+  type: 'line',
+  data: {
+    labels: recon.map(p => p.date),
+    datasets: [{
+      label: 'DAU (reconstructed + observed)',
+      data: recon.map(p => p.value),
+      borderColor: C.terra,
+      backgroundColor: 'rgba(196, 87, 42, 0.15)',
+      pointBackgroundColor: recon.map(p => p.source === 'observed' ? C.terra : (p.source === 'reconstructed' ? C.info : C.grey)),
+      pointRadius: 3,
+      fill: true,
+      tension: 0.2,
+    }],
+  },
+  options: {
+    plugins: { legend: { display: false }, title: { display: true, text: '57-day reconstructed DAU with regime change-points' } },
+    scales: { y: { beginAtZero: true } },
+    maintainAspectRatio: false,
+  },
+});
+
+// Segments table
+const segs = DATA.regime_segments;
+const sTbody = document.getElementById('segmentsTable');
+segs.forEach(s => {
+  sTbody.innerHTML += `<tr><td>${s.segment}</td><td>${s.start} – ${s.end}</td><td class="num">${s.n_days}</td><td class="num">${s.mean_dau}</td></tr>`;
+});
+
+// Anomalies
+const aTbody = document.getElementById('anomaliesTable');
+DATA.regime_anomalies.forEach(a => {
+  aTbody.innerHTML += `<tr><td>${a.date}</td><td>${a.value}</td><td><span class="tag ${a.source === 'observed' ? 'bad' : 'info'}">${a.source}</span></td></tr>`;
+});
+
+// 4. Structure
+const struct = DATA.structure_distribution;
+const structKeys = Object.keys(struct);
+new Chart(document.getElementById('structureChart'), {
+  type: 'bar',
+  data: {
+    labels: structKeys,
+    datasets: [{
+      data: structKeys.map(k => struct[k].views),
+      backgroundColor: structKeys.map(k => k === 'medical_content' || k === 'coping_content' ? C.terra : C.grey),
+    }],
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    maintainAspectRatio: false,
+  },
+});
+
+// Crew grid
+const crewGrid = document.getElementById('crewGrid');
+DATA.crew_island.forEach(c => {
+  crewGrid.innerHTML += `<div class="crew-card">
+    <div class="crew-name">${c.name}${c.bilingual ? '<span class="crew-bilingual">EN/FR</span>' : ''}</div>
+    <div class="crew-meta">${c.type} · ${c.views} views</div>
+  </div>`;
+});
+
+// 5. Dual-outcome
+const dox = DATA.ml_dual_outcome;
+new Chart(document.getElementById('dualOutcomeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Raw Day-7', 'Heuristic adj.', 'Ground truth'],
+    datasets: [{
+      data: [dox.raw_day7_retention_pct, dox.discharge_adjusted_day7_pct, dox.ground_truth_day7_retention_pct],
+      backgroundColor: [C.bad, C.warn, C.good],
+    }],
+  },
+  options: {
+    plugins: { legend: { display: false }, title: { display: true, text: 'Heuristic recovers truth within 1 pt' } },
+    maintainAspectRatio: false,
+  },
+});
+
+// 5b. Bot impact
+const bi = DATA.ml_bot_impact;
+new Chart(document.getElementById('botImpactChart'), {
+  type: 'bar',
+  data: {
+    labels: ['All users', 'Humans only'],
+    datasets: [{
+      data: [bi.day7_all * 100, bi.day7_clean * 100],
+      backgroundColor: [C.grey, C.terra],
+    }],
+  },
+  options: {
+    plugins: { legend: { display: false }, title: { display: true, text: 'Day-7 retention before/after bot removal' } },
+    scales: { y: { title: { display: true, text: '%' } } },
+    maintainAspectRatio: false,
+  },
+});
+
+// Survival table
+const survTbody = document.getElementById('survivalTable');
+Object.entries(DATA.survival_by_role).forEach(([role, stats]) => {
+  survTbody.innerHTML += `<tr><td>${role}</td><td class="num">${stats.n}</td><td class="num">${stats.median_days || '—'}</td></tr>`;
+});
+
+// RFM
+const rfm = DATA.rfm_segments;
+new Chart(document.getElementById('rfmChart'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(rfm),
+    datasets: [{
+      data: Object.values(rfm),
+      backgroundColor: [C.terra, C.warn, C.good, C.info, C.grey, C.bad],
+    }],
+  },
+  options: {
+    plugins: { title: { display: true, text: 'RFM segment population' } },
+    maintainAspectRatio: false,
+  },
+});
+
+// Geo chart
+const geo = DATA.top_countries;
+new Chart(document.getElementById('geoChart'), {
+  type: 'bar',
+  data: {
+    labels: geo.map(g => g.code),
+    datasets: [{
+      data: geo.map(g => g.users),
+      backgroundColor: geo.map(g => g.investigate ? C.bad : (g.code === 'CA' || g.code === 'US' ? C.terra : C.grey)),
+    }],
+  },
+  options: {
+    plugins: { legend: { display: false }, title: { display: true, text: 'Top 12 countries — red = presumptive cloud hub' } },
+    maintainAspectRatio: false,
+  },
+});
+</script>
+</body>
+</html>

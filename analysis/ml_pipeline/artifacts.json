@@ -1,0 +1,115 @@
+{
+  "n_events": 29981,
+  "n_users": 36000,
+  "dual_outcome_validation": {
+    "raw_day7_retention_pct": 8.564,
+    "discharge_adjusted_day7_pct": 13.869,
+    "ground_truth_day7_retention_pct": 11.906,
+    "recovery_error_pct_points": 1.964
+  },
+  "survival_by_role": {
+    "alumni": {
+      "n": 903,
+      "events_observed": 856,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.3371915678462067,
+      "survival_at_day_7": 0.2238626482051256
+    },
+    "bot": {
+      "n": 5306,
+      "events_observed": 5130,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.04423461378806894,
+      "survival_at_day_7": null
+    },
+    "child_life_specialist": {
+      "n": 1484,
+      "events_observed": 1367,
+      "median_days": 19.0,
+      "survival_at_day_1": 0.805594699315218,
+      "survival_at_day_7": 0.5862925095028348
+    },
+    "family_member": {
+      "n": 3591,
+      "events_observed": 3444,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.23385791806844447,
+      "survival_at_day_7": 0.04203657937846275
+    },
+    "hospitalized_child": {
+      "n": 8110,
+      "events_observed": 7798,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.17567032204526156,
+      "survival_at_day_7": 0.0005099772255658528
+    },
+    "professional_visitor": {
+      "n": 1245,
+      "events_observed": 1201,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.26254712099933475,
+      "survival_at_day_7": 0.09995715940726936
+    },
+    "youth_visitor": {
+      "n": 2667,
+      "events_observed": 2585,
+      "median_days": 0.5,
+      "survival_at_day_1": 0.06614082878194441,
+      "survival_at_day_7": 0.0017509326343587916
+    }
+  },
+  "cox_ph_summary": {
+    "is_bot_int": {
+      "coef": 0.4759,
+      "exp_coef": 1.6095,
+      "p_value": 0.0
+    },
+    "scope_island": {
+      "coef": -0.0333,
+      "exp_coef": 0.9673,
+      "p_value": 0.11768
+    },
+    "channel_direct": {
+      "coef": 0.0042,
+      "exp_coef": 1.0042,
+      "p_value": 0.78826
+    },
+    "has_hospital": {
+      "coef": -0.2512,
+      "exp_coef": 0.7779,
+      "p_value": 0.0
+    }
+  },
+  "churn_model": {
+    "n_train": 16344,
+    "n_test": 6962,
+    "train_churn_rate": 0.911,
+    "test_churn_rate": 0.921,
+    "overall_auc": 0.686,
+    "brier_score": 0.2369,
+    "expected_calibration_error": 0.3797,
+    "subgroup_auc": {
+      "is_bot=True": 0.565,
+      "is_bot=False": 0.625
+    },
+    "coefficients": {
+      "sessions_first_3d": 0.378,
+      "pageviews_first_3d": -0.366,
+      "engagement_first_3d": -0.286,
+      "is_bot": 0.7509
+    }
+  },
+  "rfm_segments": {
+    "Lost": 7533,
+    "New/Promising": 7133,
+    "Hibernating": 3649,
+    "Champion": 1975,
+    "At-risk": 1818,
+    "Loyal": 1198
+  },
+  "bot_impact": {
+    "day7_all": 0.0174,
+    "day7_clean": 0.0324,
+    "delta_points": 1.5
+  }
+}
