@@ -3,6 +3,22 @@
 Upopolis (Kids Health Links Foundation) GA4 analytics — audit, rebuild,
 and ML pipeline.
 
+## What this project is
+
+This repository audits and rebuilds the analytics story for the Upopolis
+platform using a GA4 snapshot. It combines:
+
+- a small reusable Python toolkit (`upopolis/`) for parsing and validating
+  GA4 exports,
+- reproducible analysis pipelines (`analysis/`) for data quality, retention,
+  regime detection, and content behavior,
+- forecasting and experimentation modules (`ml/`) for scenario modeling,
+- dashboards/reports (`dashboard/`, `upopolis_report_v2.md`) that turn the
+  outputs into stakeholder-ready findings.
+
+In short: it is an end-to-end analytics + ML evidence package for deciding
+which growth/retention conclusions are trustworthy and which are artifacts.
+
 ## Where to start
 
 - **`upopolis_report_v2.md`** (on `feat/report-v2`) — single-document
