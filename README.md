@@ -9,6 +9,7 @@ The work is organized as a simple notebook sequence:
 1. notebooks/upoplis_intial_eda.ipynb
 2. notebooks/bot_traffic_quality_audit.ipynb
 3. notebooks/bot_aware_engagement_baseline.ipynb
+4. notebooks/upopolis_final_bot_aware_eda.ipynb
 ```
 
 The main idea is straightforward:
@@ -17,6 +18,7 @@ The main idea is straightforward:
 2. Then, check whether some traffic looks automated or low quality.
 3. Then, recompute engagement numbers with those traffic-quality warnings in
    mind.
+4. Finally, present the original EDA visuals again using the bot-aware outputs.
 
 This is important because the project goal is not just to count website visits.
 The goal is to build trustworthy engagement and retention insight for Upopolis.
@@ -288,6 +290,48 @@ extreme, and returning activity looks stronger.
 That means some of the raw traffic was probably inflating reach and depressing
 the apparent quality of engagement.
 
+## Notebook 4: Final Bot-Aware EDA
+
+File:
+
+```text
+notebooks/upopolis_final_bot_aware_eda.ipynb
+```
+
+Purpose:
+
+This is the final readout notebook. It uses the generated CSV and JSON files
+from the traffic-quality audit and bot-aware baseline, then recreates the same
+major visualization set as the original EDA.
+
+It includes:
+
+- KPI snapshot
+- daily visitors over time
+- monthly active user-days
+- weekday traffic
+- acquisition channels
+- country distribution
+- 30-day / 7-day / 1-day trend views
+- retention heatmaps
+- content and event views
+- new vs returning users
+- correlation matrix
+- final bot-aware findings
+
+Important note:
+
+Some GA4 sections do not have true bot-filtered equivalents in the generated
+CSV files. For those sections, the final notebook keeps the original
+visualization style but clearly says when the chart is still raw GA4 context.
+This applies mainly to acquisition channels, event counts, and cohort
+retention.
+
+Plain-English interpretation:
+
+This is the notebook to use when presenting the current project state. It keeps
+the familiar EDA flow but makes the bot-aware caveats visible throughout.
+
 ## What We Can Trust Right Now
 
 Higher confidence:
@@ -390,6 +434,7 @@ Open the notebooks:
 jupyter notebook notebooks/upoplis_intial_eda.ipynb
 jupyter notebook notebooks/bot_traffic_quality_audit.ipynb
 jupyter notebook notebooks/bot_aware_engagement_baseline.ipynb
+jupyter notebook notebooks/upopolis_final_bot_aware_eda.ipynb
 ```
 
 Run the Streamlit app:
@@ -405,6 +450,7 @@ data/full_data.csv
 notebooks/upoplis_intial_eda.ipynb
 notebooks/bot_traffic_quality_audit.ipynb
 notebooks/bot_aware_engagement_baseline.ipynb
+notebooks/upopolis_final_bot_aware_eda.ipynb
 analysis/bot_traffic_quality_audit/
 analysis/bot_aware_engagement_baseline/
 upopolis/io.py
@@ -414,7 +460,8 @@ streamlit_app.py
 ## Bottom Line
 
 The EDA is complete. The traffic-quality audit is complete. The bot-aware
-engagement baseline is complete.
+engagement baseline is complete. The final bot-aware EDA notebook is complete
+and has been executed end to end.
 
 The project is now ready for the next decision step:
 
