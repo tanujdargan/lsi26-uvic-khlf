@@ -79,7 +79,7 @@ GLOBAL_CSS = f"""
     margin: 0.2rem 0 0.4rem 0;
 }}
 .upo-page-title h1 {{ margin: 0; font-size: 1.7rem; color: #ffffff; }}
-.upo-page-title .sub {{ color: #6a6258; font-size: 0.95rem; margin-top: 0.15rem; }}
+.upo-page-title .sub {{ color: rgba(255, 255, 255, 0.82); font-size: 0.95rem; margin-top: 0.15rem; }}
 
 .upo-section-title {{
     border-left: 3px solid var(--upo-active);
@@ -87,7 +87,7 @@ GLOBAL_CSS = f"""
     margin: 0.3rem 0 0.4rem 0;
 }}
 .upo-section-title h2 {{ margin: 0; font-size: 1.25rem; color: #ffffff; }}
-.upo-section-title .sub {{ color: #6a6258; font-size: 0.9rem; }}
+.upo-section-title .sub {{ color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; }}
 
 h1, h2, h3, h4, h5, h6 {{
     color: #ffffff !important;
@@ -112,6 +112,7 @@ h1, h2, h3, h4, h5, h6 {{
 .upo-callout {{
     background: rgba(58, 109, 157, 0.07);
     border-left: 3px solid {PALETTE['returning']};
+    color: rgba(255, 255, 255, 0.9);
     padding: 0.75rem 1rem;
     border-radius: 4px;
     margin: 0.6rem 0;
@@ -130,7 +131,14 @@ h1, h2, h3, h4, h5, h6 {{
     background: rgba(47, 143, 74, 0.08);
     border-left-color: {PALETTE['good']};
 }}
-.upo-callout strong {{ color: var(--upo-ink); }}
+.upo-callout strong {{
+    color: #ffffff;
+    font-weight: 800;
+}}
+
+.stMarkdown strong {{
+    color: #ffffff;
+}}
 </style>
 """
 
