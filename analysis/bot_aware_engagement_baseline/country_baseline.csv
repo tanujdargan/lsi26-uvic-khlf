@@ -1,0 +1,8 @@
+Country,Active users,share,review_status
+CN,10777,0.3337,requires_validation
+US,8663,0.2683,in_program_region
+CA,8325,0.2578,in_program_region
+SG,2305,0.0714,requires_validation
+GB,972,0.0301,other
+IN,883,0.0273,other
+AU,368,0.0114,other

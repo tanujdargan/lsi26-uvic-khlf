@@ -6,15 +6,18 @@ data analysis in a notebook and grew into a set of dashboards, data-quality
 audits, forecasting models, retention analyses, anomaly detection, and
 synthetic-event experiments.
 
-The most important file to build on is:
+The most important workflow to build on is:
 
 ```text
-upoplis.ipynb
+notebooks/upoplis_intial_eda.ipynb
+notebooks/bot_traffic_quality_audit.ipynb
+notebooks/bot_aware_engagement_baseline.ipynb
 ```
 
-That notebook is the primary exploratory analysis. It loads the GA4 export,
-cleans the tables, builds charts, explains what each metric means, and walks
-through the main business questions in plain language.
+The first notebook is the primary exploratory analysis. The second audits
+bot-suspicious and low-quality traffic, including ARIMA/SARIMA-style anomaly
+detection. The third recomputes a bot-aware engagement baseline before any
+retention or disengagement model is treated as reliable.
 
 There is also a Streamlit version of the notebook:
 
@@ -59,7 +62,9 @@ PYTHONPATH=. .venv/bin/streamlit run streamlit_app.py
 Open the notebook:
 
 ```bash
-jupyter notebook upoplis.ipynb
+jupyter notebook notebooks/upoplis_intial_eda.ipynb
+jupyter notebook notebooks/bot_traffic_quality_audit.ipynb
+jupyter notebook notebooks/bot_aware_engagement_baseline.ipynb
 ```
 
 ## What This Repo Is Trying To Answer
@@ -84,9 +89,9 @@ look similar to each other?"
 
 ## Most Important Files
 
-### `upoplis.ipynb`
+### `notebooks/upoplis_intial_eda.ipynb`
 
-The main notebook. This is the best starting point.
+The main EDA notebook. This is the best starting point.
 
 It contains:
 
@@ -109,9 +114,53 @@ It contains:
 
 If you only have time to understand one file, read this notebook.
 
+### `notebooks/bot_traffic_quality_audit.ipynb`
+
+The traffic-quality audit notebook. This is the next step after EDA.
+
+It contains:
+
+- Daily bot-suspicion feature engineering.
+- Rule-based traffic-quality labels.
+- Country concentration review.
+- Page/content quality review.
+- Event-mix review.
+- ARIMA/SARIMA-style anomaly detection for unusual traffic spikes.
+- Exported daily traffic-quality outputs.
+
+Saved outputs live in:
+
+```text
+analysis/bot_traffic_quality_audit/
+```
+
+The audit should be read as a bot-suspicion review, not definitive bot
+identification. The current aggregate GA4 export does not include enough
+session-level evidence to prove which individual visits are bots.
+
+### `notebooks/bot_aware_engagement_baseline.ipynb`
+
+The bot-aware baseline notebook. This is the bridge between traffic-quality
+review and future retention/disengagement modeling.
+
+It compares:
+
+- Raw GA4 baseline.
+- Bot-aware cautious baseline, excluding bot-suspicious days.
+- Conservative baseline, excluding bot-suspicious and uncertain days.
+
+Saved outputs live in:
+
+```text
+analysis/bot_aware_engagement_baseline/
+```
+
+Use this notebook when deciding which engagement metrics are stable enough for
+reporting and which ones need more data or caveats.
+
 ### `streamlit_app.py`
 
-An interactive dashboard version of `upoplis.ipynb`.
+An interactive dashboard version of the EDA and reporting layer.
 
 It uses:
 
@@ -154,6 +203,10 @@ ml/artifacts/
 
 Deeper analysis branches:
 
+- `bot_traffic_quality_audit/`: outputs from the notebook-based traffic-quality
+  audit.
+- `bot_aware_engagement_baseline/`: outputs from the bot-aware engagement
+  baseline notebook.
 - `dq_audit/`: data-quality and bot-suspicion audit.
 - `content_journeys/`: page-title/content structure analysis.
 - `regime_detection/`: change-point detection and anomaly analysis.
@@ -193,12 +246,29 @@ explain contaminated traffic. Before making product or funding decisions, the
 recommended workflow is:
 
 1. Run the EDA to understand the current data.
-2. Run the data-quality audit.
-3. Decide what traffic should count as likely human traffic.
-4. Recompute core metrics on filtered or segmented data.
-5. Train forecasting/retention models on the cleaned target.
+2. Run the traffic-quality audit.
+3. Recompute the bot-aware engagement baseline.
+4. Decide what should count as meaningful engagement and possible
+   disengagement.
+5. Train forecasting/retention models only after the target metric is clean
+   enough to defend.
 
 In simple terms: clean the measuring stick before optimizing the platform.
+
+Current notebook outputs show why this matters:
+
+- `analysis/bot_traffic_quality_audit/audit_summary.json` reports 329
+  bot-suspicious days out of 1,048 analyzed days, plus 44 ARIMA anomaly days.
+- `analysis/bot_aware_engagement_baseline/bot_aware_engagement_summary.json`
+  shows average daily active users dropping from 39.99 in the raw baseline to
+  27.18 in the bot-aware cautious baseline.
+- The same bot-aware baseline raises the estimated returning activity share
+  from 11.8% to 19.5%, which changes how retention and engagement should be
+  interpreted.
+
+These are sensitivity-analysis results, not proof that every excluded day is a
+bot day. The aggregate GA4 export forces day-level caution; user-level or
+session-level data would allow cleaner filtering.
 
 ## Existing ML Models and What They Do
 
@@ -524,7 +594,7 @@ Files:
 
 - `ml/content.py`
 - `analysis/content_journeys/run.py`
-- `upoplis.ipynb`
+- `notebooks/upoplis_intial_eda.ipynb`
 
 Purpose: groups similar page titles into content clusters.
 
@@ -944,7 +1014,7 @@ Use these before drawing strategic conclusions.
 
 If you are building on this repo, follow this order:
 
-1. Start with `upoplis.ipynb`.
+1. Start with `notebooks/upoplis_intial_eda.ipynb`.
 2. Confirm that the source data is `data/full_data.csv`.
 3. Run the parser checks:
 
@@ -953,17 +1023,25 @@ If you are building on this repo, follow this order:
    .venv/bin/python -m upopolis sections
    ```
 
-4. Review the data-quality audit:
+4. Review the traffic-quality audit notebook and outputs:
 
    ```text
-   analysis/dq_audit/DATA_QUALITY_REPORT.md
+   notebooks/bot_traffic_quality_audit.ipynb
+   analysis/bot_traffic_quality_audit/audit_summary.json
    ```
 
-5. Decide how to handle bot traffic before trusting aggregate trends.
-6. Use `streamlit_app.py` for presentation.
-7. Use `ml/` scripts only after you understand the target metric you want to
+5. Review the bot-aware engagement baseline:
+
+   ```text
+   notebooks/bot_aware_engagement_baseline.ipynb
+   analysis/bot_aware_engagement_baseline/bot_aware_engagement_summary.json
+   ```
+
+6. Decide what counts as meaningful engagement and possible disengagement.
+7. Use `streamlit_app.py` for presentation.
+8. Use `ml/` scripts only after you understand the target metric you want to
    model.
-8. If user-level data becomes available, adapt `analysis/ml_pipeline/` from
+9. If user-level data becomes available, adapt `analysis/ml_pipeline/` from
    synthetic events to real BigQuery events.
 
 ## Common Commands
@@ -1019,6 +1097,13 @@ Run data-quality audit:
 PYTHONPATH=. .venv/bin/python analysis/dq_audit/run.py
 ```
 
+Open the notebook-based traffic-quality and bot-aware baseline analyses:
+
+```bash
+jupyter notebook notebooks/bot_traffic_quality_audit.ipynb
+jupyter notebook notebooks/bot_aware_engagement_baseline.ipynb
+```
+
 Run synthetic-event ML pipeline:
 
 ```bash
@@ -1029,7 +1114,10 @@ PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run
 
 ```text
 .
-|-- upoplis.ipynb                    Main EDA notebook
+|-- notebooks/
+|   |-- upoplis_intial_eda.ipynb     Main EDA notebook
+|   |-- bot_traffic_quality_audit.ipynb
+|   `-- bot_aware_engagement_baseline.ipynb
 |-- streamlit_app.py                 Interactive Streamlit port of notebook
 |-- data/
 |   |-- full_data.csv                Main long GA4 export
@@ -1038,6 +1126,9 @@ PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run
 |-- ml/                              Forecasting, anomaly, content, retention models
 |   `-- artifacts/                   Saved model outputs, charts, summaries
 |-- analysis/
+|   |-- bot_traffic_quality_audit/   Notebook outputs for traffic quality
+|   |-- bot_aware_engagement_baseline/
+|   |                                  Notebook outputs for bot-aware metrics
 |   |-- dq_audit/                    Data-quality and bot-suspicion audit
 |   |-- content_journeys/            Content/page analysis
 |   |-- regime_detection/            Change-point and anomaly analysis
@@ -1058,13 +1149,14 @@ PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run
 
 High-value next steps:
 
-1. Add bot-filtered metrics to `upoplis.ipynb` and `streamlit_app.py`.
-2. Wire the existing SARIMAX helper into `ml/forecast.py` if ARIMA comparison is
-   needed.
-3. Create a clean `human_dau` or `likely_human_dau` target before retraining
-   forecasts.
-4. Add a README section or notebook appendix that clearly separates:
-   aggregate GA4 export data and synthetic event data.
+1. Review the bot-aware baseline with the Upopolis/KHLF team and agree on what
+   counts as meaningful engagement.
+2. Define possible disengagement carefully, separating concerning drop-off from
+   healthy discharge, recovery, or one-time informational use.
+3. Add bot-aware metrics and caveats to `streamlit_app.py` so presentation
+   views do not rely only on raw GA4 traffic.
+4. Create a clean `likely_human_dau` or `bot_aware_dau` target before
+   retraining forecasts.
 5. Replace synthetic-event assumptions with real GA4 BigQuery event export when
    available.
 6. Continue treating retention carefully: on a pediatric hospital platform,

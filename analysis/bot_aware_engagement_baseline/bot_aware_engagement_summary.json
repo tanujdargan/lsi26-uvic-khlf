@@ -1,0 +1,79 @@
+{
+  "date_range_start": "2023-06-01",
+  "date_range_end": "2026-04-13",
+  "raw_days": 1048,
+  "bot_aware_days": 719,
+  "conservative_days": 512,
+  "conservative_usable": false,
+  "using_fallback_labels": false,
+  "audit_summary_loaded": true,
+  "baseline_metrics": {
+    "raw_baseline": {
+      "days_included": 1048,
+      "days_excluded": 0,
+      "days_excluded_share": 0.0,
+      "total_active_user_days": 41913,
+      "avg_daily_active_users": 39.99,
+      "median_daily_active_users": 29.0,
+      "peak_dau": 352,
+      "peak_dau_date": "2026-02-11",
+      "total_new_users": 36998,
+      "total_returning_user_days": 4928,
+      "new_user_activity_share": 0.8827,
+      "returning_activity_share": 0.1176,
+      "avg_engagement_seconds": 0.0
+    },
+    "bot_aware_baseline": {
+      "days_included": 719,
+      "days_excluded": 329,
+      "days_excluded_share": 0.3139,
+      "total_active_user_days": 19541,
+      "avg_daily_active_users": 27.18,
+      "median_daily_active_users": 26.0,
+      "peak_dau": 83,
+      "peak_dau_date": "2026-04-01",
+      "total_new_users": 15725,
+      "total_returning_user_days": 3816,
+      "new_user_activity_share": 0.8047,
+      "returning_activity_share": 0.1953,
+      "avg_engagement_seconds": 0.01
+    },
+    "conservative_baseline": {
+      "days_included": 512,
+      "days_excluded": 536,
+      "days_excluded_share": 0.5115,
+      "total_active_user_days": 12997,
+      "avg_daily_active_users": 25.38,
+      "median_daily_active_users": 25.0,
+      "peak_dau": 75,
+      "peak_dau_date": "2025-10-28",
+      "total_new_users": 10006,
+      "total_returning_user_days": 2991,
+      "new_user_activity_share": 0.7699,
+      "returning_activity_share": 0.2301,
+      "avg_engagement_seconds": 0.01
+    }
+  },
+  "engagement_framework_share": {
+    "raw_baseline": {
+      "share_light_engagement": 0.9866,
+      "share_no_reach": 0.0134
+    },
+    "bot_aware_baseline": {
+      "share_light_engagement": 0.9805,
+      "share_no_reach": 0.0195
+    }
+  },
+  "country_program_share": 0.5261,
+  "country_review_share": 0.4051,
+  "content_suspicious_share": 0.0606,
+  "content_admin_share": 0.0665,
+  "retention_summary": {
+    "cohorts_reported": 6,
+    "cohorts_with_week1_data": 5,
+    "avg_week1_retention": 0.0065,
+    "cohorts_with_week2_data": 4,
+    "avg_week2_retention": 0.0052,
+    "filter_applied": "none - cohort granularity prevents day-level filtering"
+  }
+}
