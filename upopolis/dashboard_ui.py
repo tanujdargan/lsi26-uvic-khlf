@@ -78,7 +78,7 @@ GLOBAL_CSS = f"""
     padding: 0.1rem 0 0.1rem 0.9rem;
     margin: 0.2rem 0 0.4rem 0;
 }}
-.upo-page-title h1 {{ margin: 0; font-size: 1.7rem; color: var(--upo-ink); }}
+.upo-page-title h1 {{ margin: 0; font-size: 1.7rem; color: #ffffff; }}
 .upo-page-title .sub {{ color: #6a6258; font-size: 0.95rem; margin-top: 0.15rem; }}
 
 .upo-section-title {{
@@ -86,8 +86,12 @@ GLOBAL_CSS = f"""
     padding: 0.05rem 0 0.05rem 0.7rem;
     margin: 0.3rem 0 0.4rem 0;
 }}
-.upo-section-title h2 {{ margin: 0; font-size: 1.25rem; color: var(--upo-ink); }}
+.upo-section-title h2 {{ margin: 0; font-size: 1.25rem; color: #ffffff; }}
 .upo-section-title .sub {{ color: #6a6258; font-size: 0.9rem; }}
+
+h1, h2, h3, h4, h5, h6 {{
+    color: #ffffff !important;
+}}
 
 [data-baseweb="tab-list"] {{
     gap: 0.15rem;
