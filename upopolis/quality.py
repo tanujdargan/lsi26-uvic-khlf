@@ -1,4 +1,4 @@
-"""Data-quality primitives for the GA4 snapshot.
+"""Data-quality primitives for the canonical GA4 stacked-report export.
 
 These are the building blocks for the `feat/dq-audit` branch. They intentionally
 do not take opinions about what "good" looks like — they just compute the
@@ -14,12 +14,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .io import SnapshotBundle
+from .io import GA4ExportBundle
 
 
 @dataclass
 class QualitySummary:
-    """One-shot snapshot of quality indicators. `as_dict()` for JSON output."""
+    """One-shot summary of quality indicators. `as_dict()` for JSON output."""
 
     window_start: str
     window_end: str
@@ -58,7 +58,7 @@ JUNK_TITLE_PATTERNS = [
 ]
 
 
-def compute_summary(bundle: SnapshotBundle) -> QualitySummary:
+def compute_summary(bundle: GA4ExportBundle) -> QualitySummary:
     au = bundle.active_users_daily
     nu = bundle.new_users_daily
     sessions_by_channel = bundle.sessions_by_channel
@@ -146,7 +146,7 @@ def compute_summary(bundle: SnapshotBundle) -> QualitySummary:
     )
 
 
-def weekday_pattern(bundle: SnapshotBundle) -> pd.DataFrame:
+def weekday_pattern(bundle: GA4ExportBundle) -> pd.DataFrame:
     """Aggregate active users + new users by day-of-week."""
 
     au = bundle.active_users_daily
@@ -173,7 +173,7 @@ def weekday_pattern(bundle: SnapshotBundle) -> pd.DataFrame:
     return agg
 
 
-def country_distribution(bundle: SnapshotBundle) -> pd.DataFrame:
+def country_distribution(bundle: GA4ExportBundle) -> pd.DataFrame:
     """Return country-level breakdown with share and a plausibility flag."""
 
     df = bundle.users_by_country
@@ -191,13 +191,16 @@ def country_distribution(bundle: SnapshotBundle) -> pd.DataFrame:
     return out
 
 
-def channel_concentration(bundle: SnapshotBundle) -> dict[str, Any]:
+def channel_concentration(bundle: GA4ExportBundle) -> dict[str, Any]:
     """Return concentration statistics on acquisition channels."""
 
     df = bundle.new_users_by_channel
     if df is None or df.empty:
         return {}
-    col = "First user primary channel group (Default channel group)"
+    matches = [c for c in df.columns if "channel group" in c.lower()]
+    if not matches:
+        return {}
+    col = matches[0]
     total = df["New users"].sum()
     shares = (df.set_index(col)["New users"] / total).sort_values(ascending=False)
     top2 = float(shares.iloc[:2].sum())
@@ -267,7 +270,7 @@ def _test_event_ratio(df: pd.DataFrame) -> float:
     return float(junk_views) / float(total_views)
 
 
-def daily_series_checks(bundle: SnapshotBundle) -> dict[str, Any]:
+def daily_series_checks(bundle: GA4ExportBundle) -> dict[str, Any]:
     """Basic integrity of the daily series: gaps, ordering, duplicates."""
 
     au = bundle.active_users_daily

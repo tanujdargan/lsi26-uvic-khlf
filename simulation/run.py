@@ -39,8 +39,8 @@ def main() -> int:
     bundle_active = table.daily_active.set_index("Date")["Active users"]
 
     import pandas as pd
-    from upopolis import parse_snapshot
-    obs = parse_snapshot().active_users_daily.set_index("Date")["Active users"]
+    from upopolis import parse_ga4_export
+    obs = parse_ga4_export().active_users_daily.set_index("Date")["Active users"]
 
     fig, ax = plt.subplots(figsize=(13, 5))
     ax.plot(bundle_active.index, bundle_active.values, color=UPOPOLIS_PALETTE["terra"], label="synthetic DAU", linewidth=2)

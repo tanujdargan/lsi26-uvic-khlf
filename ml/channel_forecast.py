@@ -25,7 +25,7 @@ import pandas as pd
 warnings.filterwarnings("ignore")
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
-from upopolis.io import parse_snapshot
+from upopolis.io import parse_ga4_export
 from upopolis.plotting import UPOPOLIS_PALETTE, apply_style
 
 ARTIFACTS = Path("ml/artifacts")
@@ -34,7 +34,7 @@ CHARTS = ARTIFACTS / "charts"
 
 def main() -> None:
     apply_style()
-    bundle = parse_snapshot(Path("data/full_data.csv"))
+    bundle = parse_ga4_export(Path("data/full_data.csv"))
 
     # Daily new users
     daily = bundle.new_users_daily[["Date", "New users"]].copy()

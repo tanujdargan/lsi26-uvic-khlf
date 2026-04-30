@@ -20,7 +20,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .io import SnapshotBundle
+from .io import GA4ExportBundle
 
 # Canadian pediatric hospital length-of-stay distribution (approximation from
 # published CIHI reports: short-stay discharges dominate, mean LOS ~3.5 days
@@ -66,7 +66,7 @@ def raw_cohort_retention(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def dual_outcome_reframe(
-    bundle: SnapshotBundle,
+    bundle: GA4ExportBundle,
     los_pmf: dict | None = None,
     hospitalized_share: float = 0.6,
 ) -> RetentionEstimate:
@@ -84,7 +84,7 @@ def dual_outcome_reframe(
 
     retention = bundle.retention_cohorts
     if retention is None:
-        raise ValueError("snapshot has no retention_cohorts")
+        raise ValueError("GA4 export has no retention_cohorts")
 
     raw = raw_cohort_retention(retention)
     if raw.empty:
@@ -148,7 +148,7 @@ def dual_outcome_reframe(
     )
 
 
-def dau_returning_fraction(bundle: SnapshotBundle) -> float:
+def dau_returning_fraction(bundle: GA4ExportBundle) -> float:
     """Estimate the fraction of daily active users who are *returning* (i.e.
     not first-time). This is what the existing report calls 'retention' and
     conflates with cohort retention.

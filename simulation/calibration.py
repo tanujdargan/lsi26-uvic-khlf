@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from upopolis import parse_snapshot
+from upopolis import parse_ga4_export
 
 from .generate import EventTable
 
@@ -39,7 +39,7 @@ class CalibrationReport:
 
 
 def compare_to_snapshot(table: EventTable) -> CalibrationReport:
-    bundle = parse_snapshot()
+    bundle = parse_ga4_export()
     events = table.events
     users = table.users
 

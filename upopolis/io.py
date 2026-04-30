@@ -1,15 +1,14 @@
-"""GA4 Reports_snapshot.csv parser.
+"""GA4 stacked-report CSV parser.
 
 The CSV is a concatenation of several mini-reports separated by blank lines.
 Each mini-report has a block of `#` comment lines (one of which contains a
 `Start date: YYYYMMDD`), a CSV header row, and data rows.
 
-The notebook `upoplis.ipynb` parses this by hardcoded section index. That
-breaks the moment GA4 changes its export order, removes an empty section, or
-adds a new report. This parser identifies sections by their *header line*,
-which is much more stable.
+The canonical project input is `data/full_data.csv`. This parser identifies
+sections by their *header line*, which is much more stable than relying on the
+order GA4 exports sections in.
 
-The parser returns a `SnapshotBundle` — a small dataclass holding every
+The parser returns a `GA4ExportBundle` — a small dataclass holding every
 recognized section as a `pandas.DataFrame`, plus metadata such as the window
 start date and any sections that could not be identified.
 """
@@ -25,11 +24,11 @@ from typing import Any
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SNAPSHOT = REPO_ROOT / "Google Analytics" / "Reports_snapshot.csv"
+DEFAULT_DATA = REPO_ROOT / "data" / "full_data.csv"
 
 
-def default_snapshot_path() -> Path:
-    return DEFAULT_SNAPSHOT
+def default_ga4_export_path() -> Path:
+    return DEFAULT_DATA
 
 
 # Mapping from observed CSV header lines to semantic section names.
@@ -70,8 +69,8 @@ NTH_DAY_SECTIONS = {
 
 
 @dataclass
-class SnapshotBundle:
-    """Parsed GA4 snapshot: one DataFrame per recognized section + metadata."""
+class GA4ExportBundle:
+    """Parsed GA4 export: one DataFrame per recognized section + metadata."""
 
     active_users_daily: pd.DataFrame | None = None
     new_users_daily: pd.DataFrame | None = None
@@ -99,14 +98,14 @@ class SnapshotBundle:
     def __getitem__(self, name: str) -> pd.DataFrame:
         obj = getattr(self, name, None)
         if obj is None:
-            raise KeyError(f"section {name!r} not present in snapshot")
+            raise KeyError(f"section {name!r} not present in GA4 export")
         return obj
 
     def summary(self) -> pd.DataFrame:
         """One-row-per-section summary: row count + first/last column names."""
 
         rows = []
-        for name in HEADER_MAP.values():
+        for name in dict.fromkeys(HEADER_MAP.values()):
             df = getattr(self, name, None)
             if df is None:
                 rows.append({"section": name, "rows": 0, "columns": None})
@@ -179,7 +178,7 @@ def _anchor_nth_day(df: pd.DataFrame, start: pd.Timestamp) -> pd.DataFrame:
 
 def _parse_cohort_dates(df: pd.DataFrame, reference_year: int) -> pd.DataFrame:
     """The retention cohort table has dates like '1 Mar - 7 Mar'. Convert the
-    start-of-week into a real date using the snapshot's reference year."""
+    start-of-week into a real date using the export section's reference year."""
 
     if "Date" not in df.columns:
         return df
@@ -189,22 +188,24 @@ def _parse_cohort_dates(df: pd.DataFrame, reference_year: int) -> pd.DataFrame:
         if not isinstance(s, str):
             return None
         left = s.split("-")[0].strip()
-        try:
-            return pd.to_datetime(f"{left} {reference_year}", format="%d %b %Y")
-        except Exception:
-            return None
+        for fmt in ("%d %b %Y", "%b %d %Y"):
+            try:
+                return pd.to_datetime(f"{left} {reference_year}", format=fmt)
+            except Exception:
+                pass
+        return None
 
     out["cohort_start"] = out["Date"].map(_parse)
     return out
 
 
-def parse_snapshot(path: str | Path | None = None) -> SnapshotBundle:
-    """Parse the GA4 Reports_snapshot.csv into a SnapshotBundle."""
+def parse_ga4_export(path: str | Path | None = None) -> GA4ExportBundle:
+    """Parse a GA4 stacked-report CSV into a GA4ExportBundle."""
 
-    path = Path(path) if path else DEFAULT_SNAPSHOT
+    path = Path(path) if path else DEFAULT_DATA
     raw = path.read_text()
     sections = _split_sections(raw)
-    bundle = SnapshotBundle(raw_sections=len(sections))
+    bundle = GA4ExportBundle(raw_sections=len(sections))
 
     # First pass: find the earliest Start date from any section, so we can
     # anchor the Nth-day columns even if the first section had no comment.
@@ -228,6 +229,7 @@ def parse_snapshot(path: str | Path | None = None) -> SnapshotBundle:
     # Second pass: populate the bundle
     for section_text in sections:
         header, df, comments = _parse_section(section_text)
+        section_start, _ = _extract_window(comments)
         if df is None or header is None:
             bundle.unknown.append({"header": header, "comments": comments})
             continue
@@ -242,8 +244,10 @@ def parse_snapshot(path: str | Path | None = None) -> SnapshotBundle:
         if name in NTH_DAY_SECTIONS and bundle.window_start is not None:
             df = _anchor_nth_day(df, bundle.window_start)
 
-        if name == "retention_cohorts" and bundle.window_start is not None:
-            df = _parse_cohort_dates(df, bundle.window_start.year)
+        if name == "retention_cohorts":
+            reference = section_start or bundle.window_start
+            if reference is not None:
+                df = _parse_cohort_dates(df, reference.year)
 
         setattr(bundle, name, df)
 
@@ -256,3 +260,9 @@ def parse_snapshot(path: str | Path | None = None) -> SnapshotBundle:
                 bundle.window_days = (bundle.window_end - bundle.window_start).days + 1
 
     return bundle
+
+
+# Backward-compatible aliases for older notebooks/scripts.
+SnapshotBundle = GA4ExportBundle
+parse_snapshot = parse_ga4_export
+default_snapshot_path = default_ga4_export_path

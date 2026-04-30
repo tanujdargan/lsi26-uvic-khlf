@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sys
 
-from .io import parse_snapshot
+from .io import parse_ga4_export
 from .quality import (
     compute_summary,
     country_distribution,
@@ -13,16 +13,16 @@ from .quality import (
     daily_series_checks,
 )
 from .retention import dual_outcome_reframe, dau_returning_fraction
-from .schema import validate_snapshot
+from .schema import validate_ga4_export
 
 
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "summary"
-    bundle = parse_snapshot()
+    bundle = parse_ga4_export()
     if cmd == "summary":
         print(json.dumps(compute_summary(bundle).as_dict(), indent=2))
     elif cmd == "validate":
-        problems = validate_snapshot(bundle)
+        problems = validate_ga4_export(bundle)
         if not problems:
             print("OK — no schema issues found")
             return 0

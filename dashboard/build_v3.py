@@ -29,8 +29,8 @@ forecast_predictions = pd.read_csv(
 )
 
 # Load full DAU history (downsample to weekly for the dashboard)
-from upopolis.io import parse_snapshot
-bundle = parse_snapshot(Path("data/full_data.csv"))
+from upopolis.io import parse_ga4_export
+bundle = parse_ga4_export(Path("data/full_data.csv"))
 daily_full = bundle.active_users_daily[["Date", "Active users"]].copy()
 daily_full.columns = ["date", "dau"]
 daily_full["week"] = daily_full["date"].dt.to_period("W").dt.start_time

@@ -18,7 +18,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from upopolis.io import parse_snapshot
+from upopolis.io import parse_ga4_export
 
 # ---------------------------------------------------------------------------
 # Page config + theming
@@ -174,9 +174,9 @@ DATA_PATH = Path("data/full_data.csv")
 UMAP_CACHE = Path("analysis/content_journeys/content_umap.csv")
 
 
-@st.cache_data(show_spinner="Parsing GA4 snapshot…")
+@st.cache_data(show_spinner="Parsing GA4 export...")
 def load_bundle():
-    bundle = parse_snapshot(DATA_PATH)
+    bundle = parse_ga4_export(DATA_PATH)
     return bundle
 
 
@@ -266,7 +266,7 @@ with st.sidebar:
         "zoom, pan, or click legend entries to isolate series."
     )
     st.divider()
-    st.markdown("**Data source:** `data/full_data.csv` (GA4 snapshot)")
+    st.markdown("**Data source:** `data/full_data.csv` (canonical GA4 export)")
 
 # Resolve date range robustly
 if isinstance(date_range, tuple) and len(date_range) == 2:

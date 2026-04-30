@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 import ruptures as rpt
 
-from upopolis import parse_snapshot
+from upopolis import parse_ga4_export
 from upopolis.plotting import UPOPOLIS_PALETTE, apply_style
 
 HERE = Path(__file__).parent
@@ -147,7 +147,7 @@ def weekday_adjusted(series: pd.Series) -> pd.Series:
 
 def main() -> None:
     apply_style()
-    bundle = parse_snapshot()
+    bundle = parse_ga4_export()
 
     observed = bundle.active_users_daily
     trend = bundle.active_users_trend

@@ -37,8 +37,8 @@ develop                          Foundation: upopolis/ package + tests
 
 The `develop` branch contains the shared `upopolis/` package that every
 analysis branch depends on:
-- `upopolis.io.parse_snapshot` — header-driven GA4 CSV parser
-- `upopolis.schema.validate_snapshot` — lightweight schema contract
+- `upopolis.io.parse_ga4_export` — header-driven GA4 CSV parser
+- `upopolis.schema.validate_ga4_export` — lightweight schema contract
 - `upopolis.quality` — DQ primitives (countries, channels, weekday,
   junk titles, daily series checks)
 - `upopolis.retention` — raw cohort math + dual-outcome reframe

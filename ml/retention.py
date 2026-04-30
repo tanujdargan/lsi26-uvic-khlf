@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import curve_fit
 
-from upopolis.io import parse_snapshot
+from upopolis.io import parse_ga4_export
 
 ARTIFACTS = Path("ml/artifacts")
 MODEL_DIR = ARTIFACTS / "retention_models"
@@ -62,7 +62,7 @@ def fit_cohort(week0: int, weeks: list[int], values: list[int]) -> dict:
 
 
 def main() -> None:
-    bundle = parse_snapshot(Path("data/full_data.csv"))
+    bundle = parse_ga4_export(Path("data/full_data.csv"))
     cohorts = bundle.retention_cohorts.copy()
     print(f"cohort table: {len(cohorts)} rows")
     print(cohorts.to_string(index=False))

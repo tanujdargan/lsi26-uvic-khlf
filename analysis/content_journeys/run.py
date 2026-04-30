@@ -37,7 +37,7 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from upopolis import parse_snapshot
+from upopolis import parse_ga4_export
 from upopolis.plotting import UPOPOLIS_PALETTE, apply_style
 
 HERE = Path(__file__).parent
@@ -127,7 +127,7 @@ def is_noise(title: str) -> bool:
 
 def main() -> None:
     apply_style()
-    bundle = parse_snapshot()
+    bundle = parse_ga4_export()
     pv = bundle.page_views.copy()
     pv.columns = ["title", "views"]
 

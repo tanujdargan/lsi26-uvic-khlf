@@ -115,7 +115,7 @@ An interactive dashboard version of `upoplis.ipynb`.
 
 It uses:
 
-- `upopolis.io.parse_snapshot` to load the GA4 CSV robustly.
+- `upopolis.io.parse_ga4_export` to load the GA4 CSV robustly.
 - Plotly for interactive charts.
 - Streamlit tabs that mirror the notebook sections.
 
@@ -127,12 +127,6 @@ run a notebook.
 The main long-form GA4 data file used by the notebook, dashboard, and ML code.
 Several ML artifacts describe this as a 1,048-day data window from June 2023 to
 April 2026.
-
-### `Google Analytics/Reports_snapshot.csv`
-
-A GA4 snapshot export used heavily by the data-quality audit. That snapshot is
-shorter than `data/full_data.csv` and should not be confused with the full
-history file.
 
 ### `upopolis/`
 
@@ -823,7 +817,7 @@ Files:
 - `analysis/dq_audit/run.py`
 - `analysis/dq_audit/DATA_QUALITY_REPORT.md`
 
-Purpose: scores whether the GA4 snapshot looks contaminated by bot or crawler
+Purpose: scores whether the GA4 export looks contaminated by bot or crawler
 traffic.
 
 Plain-language explanation: this is a rule-based scoring system, not a trained
@@ -951,8 +945,7 @@ Use these before drawing strategic conclusions.
 If you are building on this repo, follow this order:
 
 1. Start with `upoplis.ipynb`.
-2. Confirm which source data you are using: `data/full_data.csv` or
-   `Google Analytics/Reports_snapshot.csv`.
+2. Confirm that the source data is `data/full_data.csv`.
 3. Run the parser checks:
 
    ```bash
@@ -1041,8 +1034,6 @@ PYTHONPATH=. .venv/bin/python -m analysis.ml_pipeline.run
 |-- data/
 |   |-- full_data.csv                Main long GA4 export
 |   `-- synthetic/                   Synthetic events, users, calibration
-|-- Google Analytics/
-|   `-- Reports_snapshot.csv         GA4 snapshot used by DQ audit
 |-- upopolis/                        Shared parser, quality, retention helpers
 |-- ml/                              Forecasting, anomaly, content, retention models
 |   `-- artifacts/                   Saved model outputs, charts, summaries
@@ -1073,7 +1064,7 @@ High-value next steps:
 3. Create a clean `human_dau` or `likely_human_dau` target before retraining
    forecasts.
 4. Add a README section or notebook appendix that clearly separates:
-   aggregate GA4 data, snapshot data, and synthetic event data.
+   aggregate GA4 export data and synthetic event data.
 5. Replace synthetic-event assumptions with real GA4 BigQuery event export when
    available.
 6. Continue treating retention carefully: on a pediatric hospital platform,

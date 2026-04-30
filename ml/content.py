@@ -23,7 +23,7 @@ from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import silhouette_score
 
-from upopolis.io import parse_snapshot
+from upopolis.io import parse_ga4_export
 
 ARTIFACTS = Path("ml/artifacts")
 MODEL_DIR = ARTIFACTS / "content_models"
@@ -79,7 +79,7 @@ def pick_best_k(X, k_range=(5, 16)) -> tuple[int, dict]:
 
 
 def main() -> None:
-    bundle = parse_snapshot(Path("data/full_data.csv"))
+    bundle = parse_ga4_export(Path("data/full_data.csv"))
     pv = bundle.page_views.copy()
     pv.columns = ["title", "views"]
     print(f"loaded {len(pv)} page titles, total views {pv['views'].sum()}")

@@ -60,8 +60,8 @@ user_type_csv = pd.read_csv(ART / "user_type_forecast.csv", parse_dates=["date"]
 channel_csv = pd.read_csv(ART / "channel_forecasts.csv", parse_dates=["date"]) if (ART / "channel_forecasts.csv").exists() else None
 
 # Real GA4 history → weekly downsample for the main chart
-from upopolis.io import parse_snapshot
-bundle = parse_snapshot(Path("data/full_data.csv"))
+from upopolis.io import parse_ga4_export
+bundle = parse_ga4_export(Path("data/full_data.csv"))
 daily = bundle.active_users_daily.rename(columns={"Active users": "dau", "Date": "date"})
 daily["week"] = daily["date"].dt.to_period("W").dt.start_time
 weekly = daily.groupby("week", as_index=False).agg(dau=("dau", "mean"))

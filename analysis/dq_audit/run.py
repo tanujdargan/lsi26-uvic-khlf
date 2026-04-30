@@ -1,4 +1,4 @@
-"""Data-quality audit for the Upopolis GA4 snapshot.
+"""Data-quality audit for the canonical Upopolis GA4 export.
 
 Generates the evidence underlying `DATA_QUALITY_REPORT.md`: charts, JSON
 artifacts, and stdout-printable tables. Designed to be idempotent — running it
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from upopolis import parse_snapshot
+from upopolis import parse_ga4_export
 from upopolis.plotting import UPOPOLIS_PALETTE, apply_style
 from upopolis.quality import (
     compute_summary,
@@ -27,7 +27,7 @@ from upopolis.quality import (
     weekday_pattern,
 )
 from upopolis.retention import dual_outcome_reframe, dau_returning_fraction
-from upopolis.schema import validate_snapshot
+from upopolis.schema import validate_ga4_export
 
 HERE = Path(__file__).parent
 CHARTS = HERE / "charts"
@@ -40,7 +40,7 @@ PRESUMPTIVE_CLOUD_HUBS = {"CN", "SG", "HK", "RU", "KZ"}
 
 def main() -> None:
     apply_style()
-    bundle = parse_snapshot()
+    bundle = parse_ga4_export()
     artifacts: dict[str, object] = {}
 
     # ------------------------------------------------------------------
@@ -48,7 +48,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     summary = compute_summary(bundle)
     artifacts["summary"] = summary.as_dict()
-    schema_problems = validate_snapshot(bundle)
+    schema_problems = validate_ga4_export(bundle)
     artifacts["schema_problems"] = schema_problems
 
     # ------------------------------------------------------------------

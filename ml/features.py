@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from upopolis.io import parse_snapshot
+from upopolis.io import parse_ga4_export
 
 FULL_DATA_PATH = Path("data/full_data.csv")
 ARTIFACTS = Path("ml/artifacts")
@@ -144,7 +144,7 @@ def load_daily_frame(path: Path | str | None = None) -> pd.DataFrame:
     """Parse the CSV and join the four daily time-series sections into one frame."""
 
     path = Path(path) if path else FULL_DATA_PATH
-    b = parse_snapshot(path)
+    b = parse_ga4_export(path)
 
     au = b.active_users_daily[["Date", "Active users"]].rename(
         columns={"Active users": "dau"}

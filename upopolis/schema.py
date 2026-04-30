@@ -1,4 +1,4 @@
-"""Lightweight schema contracts for parsed GA4 snapshot sections.
+"""Lightweight schema contracts for parsed GA4 export sections.
 
 Pandera isn't installed in our Python 3.14 environment (it has optional
 dependencies that lag behind new Python versions). Instead we hand-roll a tiny
@@ -21,7 +21,7 @@ from typing import Callable
 
 import pandas as pd
 
-from .io import SnapshotBundle
+from .io import GA4ExportBundle
 
 
 @dataclass
@@ -139,14 +139,14 @@ SECTION_SPECS: dict[str, SectionSpec] = {
     "new_users_by_channel": SectionSpec(
         name="new_users_by_channel",
         columns=[
-            ColumnSpec("First user primary channel group (Default channel group)"),
+            ColumnSpec("First user primary channel group (Default Channel Group)"),
             ColumnSpec("New users", "int", min_value=0),
         ],
     ),
     "users_by_country": SectionSpec(
         name="users_by_country",
         columns=[
-            ColumnSpec("Country ID"),
+            ColumnSpec("Country ID", nullable=True),
             ColumnSpec("Active users", "int", min_value=0),
         ],
     ),
@@ -178,7 +178,7 @@ SECTION_SPECS: dict[str, SectionSpec] = {
 }
 
 
-def validate_snapshot(bundle: SnapshotBundle) -> list[str]:
+def validate_ga4_export(bundle: GA4ExportBundle) -> list[str]:
     """Return a list of human-readable schema problems. Empty list == pass."""
 
     problems: list[str] = []
@@ -193,3 +193,7 @@ def validate_snapshot(bundle: SnapshotBundle) -> list[str]:
             continue
         problems.extend(_check_columns(df, spec))
     return problems
+
+
+# Backward-compatible alias for older notebooks/scripts.
+validate_snapshot = validate_ga4_export
