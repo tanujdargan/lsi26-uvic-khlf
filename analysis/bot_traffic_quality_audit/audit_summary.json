@@ -1,0 +1,23 @@
+{
+  "date_range_start": "2023-06-01",
+  "date_range_end": "2026-04-13",
+  "total_days_analyzed": 1048,
+  "rule_based_bot_suspicious_days": 329,
+  "rule_based_bot_suspicious_share": 0.3139,
+  "rule_based_uncertain_days": 207,
+  "rule_based_uncertain_share": 0.1975,
+  "arima_anomaly_days": 44,
+  "arima_anomaly_share": 0.042,
+  "overlap_rule_and_arima_days": 44,
+  "review_country_share_of_users": 0.4051,
+  "suspicious_page_title_share": 0.0618,
+  "passive_event_share": 0.9984,
+  "thresholds": {
+    "high_new_user_share": 0.85,
+    "low_engagement_seconds": 5.0,
+    "spike_k_mad": 3.0,
+    "low_returning_ratio": 0.1,
+    "rolling_window_days": 28
+  },
+  "statsmodels_available": true
+}
