@@ -37,10 +37,17 @@ def render_home() -> None:
     date_max = daily["Date"].max().date()
     n_days = len(daily)
 
+    st.markdown("<div style='height: 1.5rem'></div>", unsafe_allow_html=True)
+    logo_cols = st.columns([1, 2, 1])
+    with logo_cols[1]:
+        st.image("images/KHLF Logo.webp", use_container_width=True)
+    st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+
     page_header(
         "Upopolis Analytics Dashboard",
         "Three years of GA4 traffic — raw exploration, traffic-quality audit, "
-        "and bot-aware analytical baseline for stakeholders.",
+        "and bot-aware analytical baseline for stakeholders. Built in partnership "
+        "with the Kids Health Links Foundation (KHLF).",
     )
 
     with st.sidebar:

@@ -151,6 +151,10 @@ def configure_page(title: str) -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
+    try:
+        st.logo("images/KHLF Logo.webp", size="large")
+    except Exception:
+        pass
     st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
 
 
