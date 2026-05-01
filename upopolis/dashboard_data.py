@@ -24,6 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 ANALYSIS_DIR = REPO_ROOT / "analysis"
 QUALITY_DIR = ANALYSIS_DIR / "bot_traffic_quality_audit"
 BASELINE_DIR = ANALYSIS_DIR / "bot_aware_engagement_baseline"
+JOURNEY_DIR = ANALYSIS_DIR / "aggregate_user_journey"
 
 
 # ---------------------------------------------------------------------------
@@ -213,3 +214,43 @@ def value_col_for_view(view: str) -> str:
     if view == "raw":
         return "Active users"
     return "Active users"  # caller should `filter_by_view` first
+
+
+# ---------------------------------------------------------------------------
+# Aggregate user journey loaders
+# ---------------------------------------------------------------------------
+
+@st.cache_data(show_spinner=False)
+def load_aggregate_journey_umap() -> pd.DataFrame | None:
+    """UMAP/PCA scatter coordinates with journey_stage, views, scope."""
+    path = JOURNEY_DIR / "aggregate_journey_umap.csv"
+    if not path.exists():
+        return None
+    return pd.read_csv(path)
+
+
+@st.cache_data(show_spinner=False)
+def load_journey_stage_summary() -> pd.DataFrame | None:
+    """Views, page counts, orphan counts by journey stage."""
+    path = JOURNEY_DIR / "journey_stage_summary.csv"
+    if not path.exists():
+        return None
+    return pd.read_csv(path)
+
+
+@st.cache_data(show_spinner=False)
+def load_ideal_journey_summary() -> pd.DataFrame | None:
+    """Ideal journey templates with per-stage attention flags."""
+    path = JOURNEY_DIR / "ideal_journey_summary.csv"
+    if not path.exists():
+        return None
+    return pd.read_csv(path)
+
+
+@st.cache_data(show_spinner=False)
+def load_aggregate_user_journey_summary() -> dict | None:
+    """Top-level summary JSON produced by the aggregate journey notebook."""
+    path = JOURNEY_DIR / "aggregate_user_journey_summary.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text())

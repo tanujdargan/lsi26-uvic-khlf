@@ -740,3 +740,291 @@ def rolling_share_chart(daily_q: pd.DataFrame, *, window: int = 30,
     fig.update_yaxes(title_text="% of active users", ticksuffix="%")
     fig.update_layout(title=title, hovermode="x unified")
     return style_axes(fig, height=600)
+
+
+# ---------------------------------------------------------------------------
+# Aggregate user journey charts
+# ---------------------------------------------------------------------------
+
+# Stage colour map — consistent across all journey charts.
+_STAGE_COLORS: dict[str, str] = {
+    "Entry / Orientation": "#c4572a",
+    "Medical Information": "#2a7a6a",
+    "Coping / Emotional Support": "#7a5a2a",
+    "Peer / Community Support": "#3a6d9d",
+    "Program / Event": "#8a4a9d",
+    "Browse / Directory": "#2a7a3a",
+    "Professional / Caregiver": "#9d6a2a",
+    "Account / Login": "#6a8a9d",
+    "Admin / Noise": "#8a837a",
+    "Unclassified": "#b0a898",
+}
+
+_ATTENTION_COLORS: dict[str, str] = {
+    "Strong attention": "#2f8f4a",
+    "Some attention": "#2a7a6a",
+    "Low attention": "#b8922a",
+    "Needs review": "#b53231",
+}
+
+
+def aggregate_journey_scatter(
+    df: pd.DataFrame,
+    *,
+    stage_filter: list[str] | None = None,
+    scope_filter: list[str] | None = None,
+    top_n_labels: int = 15,
+    title: str = "Aggregate Content Journey Map",
+) -> go.Figure:
+    """Scatter plot of pages in 2-D embedding space.
+
+    Colour = journey_stage. Size = views (scaled). Top-N pages by view
+    count get a text label.
+    """
+    if df is None or df.empty:
+        return style_axes(go.Figure(), height=560)
+
+    plot_df = df.copy()
+    if stage_filter:
+        plot_df = plot_df[plot_df["journey_stage"].isin(stage_filter)]
+    if scope_filter:
+        plot_df = plot_df[plot_df["scope"].isin(scope_filter)]
+
+    if plot_df.empty:
+        return style_axes(go.Figure(), height=560)
+
+    # Normalise marker size — use sqrt so big pages don't dominate.
+    max_views = max(plot_df["views"].max(), 1)
+    plot_df = plot_df.copy()
+    plot_df["_size"] = (np.sqrt(plot_df["views"] / max_views) * 28 + 4).clip(4, 32)
+
+    # Label top-N by views.
+    top_titles = set(
+        plot_df.nlargest(top_n_labels, "views")["canonical_title"].tolist()
+    )
+    plot_df["_label"] = plot_df["canonical_title"].where(
+        plot_df["canonical_title"].isin(top_titles), ""
+    )
+
+    fig = go.Figure()
+    for stage, grp in plot_df.groupby("journey_stage"):
+        color = _STAGE_COLORS.get(str(stage), PALETTE["muted"])
+        fig.add_trace(go.Scatter(
+            x=grp["x"],
+            y=grp["y"],
+            mode="markers+text",
+            name=str(stage),
+            text=grp["_label"],
+            textposition="top center",
+            textfont=dict(size=9, color="white"),
+            marker=dict(
+                size=grp["_size"],
+                color=color,
+                opacity=0.80,
+                line=dict(color="white", width=0.5),
+            ),
+            customdata=np.stack([
+                grp["canonical_title"],
+                grp["views"],
+                grp["scope"] if "scope" in grp.columns else [""] * len(grp),
+            ], axis=-1),
+            hovertemplate=(
+                "<b>%{customdata[0]}</b><br>"
+                "Views: %{customdata[1]:,}<br>"
+                "Scope: %{customdata[2]}<br>"
+                "Stage: " + str(stage) + "<extra></extra>"
+            ),
+        ))
+
+    fig.update_layout(
+        title=title,
+        xaxis_title="Embedding dim 1",
+        yaxis_title="Embedding dim 2",
+        legend_title="Journey stage",
+    )
+    return style_axes(fig, height=580, legend_top=False)
+
+
+def journey_stage_bar(
+    df: pd.DataFrame,
+    *,
+    title: str = "Page views by journey stage",
+) -> go.Figure:
+    """Horizontal bar chart of total views per journey stage."""
+    if df is None or df.empty:
+        return style_axes(go.Figure(), height=400)
+
+    sorted_df = df.sort_values("total_views", ascending=True)
+    colors = [_STAGE_COLORS.get(str(s), PALETTE["muted"])
+              for s in sorted_df["journey_stage"]]
+
+    fig = go.Figure(go.Bar(
+        x=sorted_df["total_views"],
+        y=sorted_df["journey_stage"],
+        orientation="h",
+        marker=dict(color=colors, opacity=0.85,
+                    line=dict(color="white", width=0.4)),
+        text=[f"{int(v):,}" for v in sorted_df["total_views"]],
+        textposition="outside",
+        textfont=dict(color="white", size=11),
+        hovertemplate=(
+            "<b>%{y}</b><br>Views: %{x:,}<extra></extra>"
+        ),
+    ))
+    fig.update_layout(
+        title=title,
+        xaxis_title="Total page views",
+        yaxis_title=None,
+        margin=dict(l=160, r=40, t=60, b=20),
+    )
+    return style_axes(fig, height=max(320, len(df) * 38 + 80), legend_top=False)
+
+
+def ideal_journey_stage_chart(
+    df: pd.DataFrame,
+    journey_name: str,
+    *,
+    title: str | None = None,
+) -> go.Figure:
+    """Horizontal bar chart showing per-stage attention for one ideal journey."""
+    if df is None or df.empty:
+        return style_axes(go.Figure(), height=320)
+
+    journey_df = df[df["ideal_journey"] == journey_name].copy()
+    if journey_df.empty:
+        return style_axes(go.Figure(), height=320)
+
+    journey_df = journey_df.sort_values("step_order")
+    colors = [_ATTENTION_COLORS.get(str(f), PALETTE["muted"])
+              for f in journey_df["attention_flag"]]
+
+    fig = go.Figure(go.Bar(
+        x=journey_df["stage_views_share"] * 100,
+        y=journey_df["stage"],
+        orientation="h",
+        marker=dict(color=colors, opacity=0.85,
+                    line=dict(color="white", width=0.4)),
+        text=[f"{v:.1f}%" for v in journey_df["stage_views_share"] * 100],
+        textposition="outside",
+        textfont=dict(color="white", size=11),
+        customdata=np.stack([
+            journey_df["attention_flag"],
+            journey_df["stage_pages"],
+            journey_df["stage_views"],
+        ], axis=-1),
+        hovertemplate=(
+            "<b>%{y}</b><br>"
+            "Share of total views: %{x:.1f}%<br>"
+            "Attention: %{customdata[0]}<br>"
+            "Pages in stage: %{customdata[1]:,}<br>"
+            "Views: %{customdata[2]:,}<extra></extra>"
+        ),
+    ))
+    fig.update_layout(
+        title=title or journey_name,
+        xaxis_title="Share of total views (%)",
+        xaxis_ticksuffix="%",
+        yaxis_title=None,
+        margin=dict(l=200, r=60, t=60, b=20),
+    )
+    return style_axes(fig, height=max(280, len(journey_df) * 44 + 80),
+                      legend_top=False)
+
+
+def ideal_journey_overview_chart(
+    df: pd.DataFrame,
+    *,
+    title: str = "Ideal journey stages — aggregate attention per step",
+) -> go.Figure:
+    """Block chart mirroring the notebook's Step 10 output.
+
+    Rows = ideal journeys. Columns = step number. Each block is coloured
+    by the attention flag for that stage in that journey.
+    """
+    if df is None or df.empty:
+        return style_axes(go.Figure(), height=400)
+
+    journeys = df["ideal_journey"].unique().tolist()
+    max_steps = int(df["step_order"].max())
+
+    fig = go.Figure()
+
+    # Draw coloured rectangular blocks via shapes.
+    for _, r in df.iterrows():
+        ji = journeys.index(r["ideal_journey"])
+        step = int(r["step_order"])
+        flag = str(r["attention_flag"])
+        color = _ATTENTION_COLORS.get(flag, PALETTE["muted"])
+        fig.add_shape(
+            type="rect",
+            x0=step - 0.94, x1=step - 0.06,
+            y0=ji - 0.42, y1=ji + 0.42,
+            fillcolor=color,
+            line=dict(color="white", width=2.5),
+        )
+
+    # Text + hover via scatter (mode="text" for in-block labels).
+    scatter_x, scatter_y, labels, hovers = [], [], [], []
+    for _, r in df.iterrows():
+        ji = journeys.index(r["ideal_journey"])
+        step = int(r["step_order"])
+        short_stage = r["stage"].replace(" / ", "/").replace("Orientation", "Orientation")
+        scatter_x.append(step - 0.5)
+        scatter_y.append(ji)
+        labels.append(
+            f"<b>{short_stage}</b><br>"
+            f"{r['attention_flag']}"
+        )
+        hovers.append(
+            f"<b>{r['ideal_journey']}</b><br>"
+            f"Step {step}: {r['stage']}<br>"
+            f"Attention: <b>{r['attention_flag']}</b><br>"
+            f"View share: {float(r['stage_views_share']) * 100:.1f}%<br>"
+            f"Views: {int(r['stage_views']):,}<br>"
+            f"Pages in stage: {int(r['stage_pages']):,}"
+        )
+
+    fig.add_trace(go.Scatter(
+        x=scatter_x,
+        y=scatter_y,
+        mode="text",
+        text=labels,
+        textfont=dict(size=8.5, color="white"),
+        hovertext=hovers,
+        hoverinfo="text",
+        showlegend=False,
+    ))
+
+    # Legend swatches.
+    for flag, color in _ATTENTION_COLORS.items():
+        fig.add_trace(go.Scatter(
+            x=[None], y=[None],
+            mode="markers",
+            marker=dict(size=13, color=color, symbol="square"),
+            name=flag,
+            showlegend=True,
+        ))
+
+    fig.update_xaxes(
+        tickvals=[s - 0.5 for s in range(1, max_steps + 1)],
+        ticktext=[f"Step {i}" for i in range(1, max_steps + 1)],
+        range=[0, max_steps],
+        showgrid=False,
+        zeroline=False,
+    )
+    fig.update_yaxes(
+        tickvals=list(range(len(journeys))),
+        ticktext=[j.split(". ", 1)[-1] if ". " in j else j for j in journeys],
+        autorange="reversed",
+        showgrid=False,
+        zeroline=False,
+    )
+    fig.update_layout(
+        title=title,
+        margin=dict(l=180, r=20, t=60, b=40),
+    )
+    return style_axes(
+        fig,
+        height=max(320, len(journeys) * 90 + 120),
+        legend_top=False,
+    )
