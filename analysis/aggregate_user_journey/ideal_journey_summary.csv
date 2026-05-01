@@ -1,0 +1,19 @@
+ideal_journey,step_order,stage,stage_present,stage_pages,stage_views,stage_views_share,attention_flag
+A. Newly Diagnosed Youth,1,Entry / Orientation,True,91,33317,0.3181,Strong attention
+A. Newly Diagnosed Youth,2,Medical Information,True,27,5089,0.0486,Low attention
+A. Newly Diagnosed Youth,3,Coping / Emotional Support,True,66,1920,0.0183,Needs review
+A. Newly Diagnosed Youth,4,Peer / Community Support,True,110,1805,0.0172,Needs review
+B. Youth Seeking Peer Support,1,Entry / Orientation,True,91,33317,0.3181,Strong attention
+B. Youth Seeking Peer Support,2,Peer / Community Support,True,110,1805,0.0172,Needs review
+B. Youth Seeking Peer Support,3,Program / Event,True,66,8093,0.0773,Low attention
+C. Sibling or Grief Support User,1,Entry / Orientation,True,91,33317,0.3181,Strong attention
+C. Sibling or Grief Support User,2,Coping / Emotional Support,True,66,1920,0.0183,Needs review
+C. Sibling or Grief Support User,3,Peer / Community Support,True,110,1805,0.0172,Needs review
+D. Parent / Caregiver,1,Entry / Orientation,True,91,33317,0.3181,Strong attention
+D. Parent / Caregiver,2,Professional / Caregiver,True,23,6021,0.0575,Low attention
+D. Parent / Caregiver,3,Medical Information,True,27,5089,0.0486,Low attention
+D. Parent / Caregiver,4,Coping / Emotional Support,True,66,1920,0.0183,Needs review
+E. Professional / Referrer,1,Entry / Orientation,True,91,33317,0.3181,Strong attention
+E. Professional / Referrer,2,Professional / Caregiver,True,23,6021,0.0575,Low attention
+E. Professional / Referrer,3,Program / Event,True,66,8093,0.0773,Low attention
+E. Professional / Referrer,4,Browse / Directory,True,9,9269,0.0885,Low attention

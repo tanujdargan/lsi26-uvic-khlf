@@ -1,0 +1,340 @@
+{
+  "reporting_window": {
+    "start": "2023-06-01",
+    "end": "2026-04-13",
+    "days": 1048
+  },
+  "data_scale": {
+    "raw_pages": 2671,
+    "raw_views": 104780,
+    "canonical_pages": 2240,
+    "canonical_views": 104743
+  },
+  "embedding_method": "UMAP",
+  "stage_summary": [
+    {
+      "stage": "Entry / Orientation",
+      "total_views": 33317,
+      "pct_views": 0.3181,
+      "n_pages": 91,
+      "median_views_per_page": 3.0,
+      "orphan_pages": 30
+    },
+    {
+      "stage": "Admin / Noise",
+      "total_views": 20080,
+      "pct_views": 0.1917,
+      "n_pages": 1173,
+      "median_views_per_page": 2.0,
+      "orphan_pages": 417
+    },
+    {
+      "stage": "Unclassified",
+      "total_views": 13647,
+      "pct_views": 0.1303,
+      "n_pages": 669,
+      "median_views_per_page": 3.0,
+      "orphan_pages": 215
+    },
+    {
+      "stage": "Browse / Directory",
+      "total_views": 9269,
+      "pct_views": 0.0885,
+      "n_pages": 9,
+      "median_views_per_page": 26.0,
+      "orphan_pages": 1
+    },
+    {
+      "stage": "Program / Event",
+      "total_views": 8093,
+      "pct_views": 0.0773,
+      "n_pages": 66,
+      "median_views_per_page": 1.0,
+      "orphan_pages": 35
+    },
+    {
+      "stage": "Professional / Caregiver",
+      "total_views": 6021,
+      "pct_views": 0.0575,
+      "n_pages": 23,
+      "median_views_per_page": 8.0,
+      "orphan_pages": 2
+    },
+    {
+      "stage": "Account / Login",
+      "total_views": 5502,
+      "pct_views": 0.0525,
+      "n_pages": 6,
+      "median_views_per_page": 68.5,
+      "orphan_pages": 0
+    },
+    {
+      "stage": "Medical Information",
+      "total_views": 5089,
+      "pct_views": 0.0486,
+      "n_pages": 27,
+      "median_views_per_page": 23.0,
+      "orphan_pages": 2
+    },
+    {
+      "stage": "Coping / Emotional Support",
+      "total_views": 1920,
+      "pct_views": 0.0183,
+      "n_pages": 66,
+      "median_views_per_page": 8.0,
+      "orphan_pages": 13
+    },
+    {
+      "stage": "Peer / Community Support",
+      "total_views": 1805,
+      "pct_views": 0.0172,
+      "n_pages": 110,
+      "median_views_per_page": 2.0,
+      "orphan_pages": 41
+    }
+  ],
+  "mission_aligned_share": 0.1614,
+  "admin_noise_share": 0.1917,
+  "ideal_journeys": [
+    {
+      "journey": "A. Newly Diagnosed Youth",
+      "stages": [
+        "Entry / Orientation",
+        "Medical Information",
+        "Coping / Emotional Support",
+        "Peer / Community Support"
+      ]
+    },
+    {
+      "journey": "B. Youth Seeking Peer Support",
+      "stages": [
+        "Entry / Orientation",
+        "Peer / Community Support",
+        "Program / Event"
+      ]
+    },
+    {
+      "journey": "C. Sibling or Grief Support User",
+      "stages": [
+        "Entry / Orientation",
+        "Coping / Emotional Support",
+        "Peer / Community Support"
+      ]
+    },
+    {
+      "journey": "D. Parent / Caregiver",
+      "stages": [
+        "Entry / Orientation",
+        "Professional / Caregiver",
+        "Medical Information",
+        "Coping / Emotional Support"
+      ]
+    },
+    {
+      "journey": "E. Professional / Referrer",
+      "stages": [
+        "Entry / Orientation",
+        "Professional / Caregiver",
+        "Program / Event",
+        "Browse / Directory"
+      ]
+    }
+  ],
+  "ideal_journey_assessment": [
+    {
+      "ideal_journey": "A. Newly Diagnosed Youth",
+      "step_order": 1,
+      "stage": "Entry / Orientation",
+      "stage_present": true,
+      "stage_pages": 91,
+      "stage_views": 33317,
+      "stage_views_share": 0.3181,
+      "attention_flag": "Strong attention"
+    },
+    {
+      "ideal_journey": "A. Newly Diagnosed Youth",
+      "step_order": 2,
+      "stage": "Medical Information",
+      "stage_present": true,
+      "stage_pages": 27,
+      "stage_views": 5089,
+      "stage_views_share": 0.0486,
+      "attention_flag": "Low attention"
+    },
+    {
+      "ideal_journey": "A. Newly Diagnosed Youth",
+      "step_order": 3,
+      "stage": "Coping / Emotional Support",
+      "stage_present": true,
+      "stage_pages": 66,
+      "stage_views": 1920,
+      "stage_views_share": 0.0183,
+      "attention_flag": "Needs review"
+    },
+    {
+      "ideal_journey": "A. Newly Diagnosed Youth",
+      "step_order": 4,
+      "stage": "Peer / Community Support",
+      "stage_present": true,
+      "stage_pages": 110,
+      "stage_views": 1805,
+      "stage_views_share": 0.0172,
+      "attention_flag": "Needs review"
+    },
+    {
+      "ideal_journey": "B. Youth Seeking Peer Support",
+      "step_order": 1,
+      "stage": "Entry / Orientation",
+      "stage_present": true,
+      "stage_pages": 91,
+      "stage_views": 33317,
+      "stage_views_share": 0.3181,
+      "attention_flag": "Strong attention"
+    },
+    {
+      "ideal_journey": "B. Youth Seeking Peer Support",
+      "step_order": 2,
+      "stage": "Peer / Community Support",
+      "stage_present": true,
+      "stage_pages": 110,
+      "stage_views": 1805,
+      "stage_views_share": 0.0172,
+      "attention_flag": "Needs review"
+    },
+    {
+      "ideal_journey": "B. Youth Seeking Peer Support",
+      "step_order": 3,
+      "stage": "Program / Event",
+      "stage_present": true,
+      "stage_pages": 66,
+      "stage_views": 8093,
+      "stage_views_share": 0.0773,
+      "attention_flag": "Low attention"
+    },
+    {
+      "ideal_journey": "C. Sibling or Grief Support User",
+      "step_order": 1,
+      "stage": "Entry / Orientation",
+      "stage_present": true,
+      "stage_pages": 91,
+      "stage_views": 33317,
+      "stage_views_share": 0.3181,
+      "attention_flag": "Strong attention"
+    },
+    {
+      "ideal_journey": "C. Sibling or Grief Support User",
+      "step_order": 2,
+      "stage": "Coping / Emotional Support",
+      "stage_present": true,
+      "stage_pages": 66,
+      "stage_views": 1920,
+      "stage_views_share": 0.0183,
+      "attention_flag": "Needs review"
+    },
+    {
+      "ideal_journey": "C. Sibling or Grief Support User",
+      "step_order": 3,
+      "stage": "Peer / Community Support",
+      "stage_present": true,
+      "stage_pages": 110,
+      "stage_views": 1805,
+      "stage_views_share": 0.0172,
+      "attention_flag": "Needs review"
+    },
+    {
+      "ideal_journey": "D. Parent / Caregiver",
+      "step_order": 1,
+      "stage": "Entry / Orientation",
+      "stage_present": true,
+      "stage_pages": 91,
+      "stage_views": 33317,
+      "stage_views_share": 0.3181,
+      "attention_flag": "Strong attention"
+    },
+    {
+      "ideal_journey": "D. Parent / Caregiver",
+      "step_order": 2,
+      "stage": "Professional / Caregiver",
+      "stage_present": true,
+      "stage_pages": 23,
+      "stage_views": 6021,
+      "stage_views_share": 0.0575,
+      "attention_flag": "Low attention"
+    },
+    {
+      "ideal_journey": "D. Parent / Caregiver",
+      "step_order": 3,
+      "stage": "Medical Information",
+      "stage_present": true,
+      "stage_pages": 27,
+      "stage_views": 5089,
+      "stage_views_share": 0.0486,
+      "attention_flag": "Low attention"
+    },
+    {
+      "ideal_journey": "D. Parent / Caregiver",
+      "step_order": 4,
+      "stage": "Coping / Emotional Support",
+      "stage_present": true,
+      "stage_pages": 66,
+      "stage_views": 1920,
+      "stage_views_share": 0.0183,
+      "attention_flag": "Needs review"
+    },
+    {
+      "ideal_journey": "E. Professional / Referrer",
+      "step_order": 1,
+      "stage": "Entry / Orientation",
+      "stage_present": true,
+      "stage_pages": 91,
+      "stage_views": 33317,
+      "stage_views_share": 0.3181,
+      "attention_flag": "Strong attention"
+    },
+    {
+      "ideal_journey": "E. Professional / Referrer",
+      "step_order": 2,
+      "stage": "Professional / Caregiver",
+      "stage_present": true,
+      "stage_pages": 23,
+      "stage_views": 6021,
+      "stage_views_share": 0.0575,
+      "attention_flag": "Low attention"
+    },
+    {
+      "ideal_journey": "E. Professional / Referrer",
+      "step_order": 3,
+      "stage": "Program / Event",
+      "stage_present": true,
+      "stage_pages": 66,
+      "stage_views": 8093,
+      "stage_views_share": 0.0773,
+      "attention_flag": "Low attention"
+    },
+    {
+      "ideal_journey": "E. Professional / Referrer",
+      "step_order": 4,
+      "stage": "Browse / Directory",
+      "stage_present": true,
+      "stage_pages": 9,
+      "stage_views": 9269,
+      "stage_views_share": 0.0885,
+      "attention_flag": "Low attention"
+    }
+  ],
+  "outputs": {
+    "content_map_csv": "analysis/aggregate_user_journey/aggregate_journey_umap.csv",
+    "stage_summary_csv": "analysis/aggregate_user_journey/journey_stage_summary.csv",
+    "ideal_journey_csv": "analysis/aggregate_user_journey/ideal_journey_summary.csv",
+    "map_chart_png": "analysis/aggregate_user_journey/aggregate_journey_map.png",
+    "stage_chart_png": "analysis/aggregate_user_journey/journey_stage_views.png",
+    "ideal_chart_png": "analysis/aggregate_user_journey/ideal_journey_flags.png"
+  },
+  "limitations": [
+    "Aggregate page-view counts only \u2014 no session-level paths.",
+    "Ideal journeys are hypothetical, not observed user trajectories.",
+    "Page titles are an imperfect description of page content.",
+    "Some bot / crawler traffic may be included in raw view counts.",
+    "Use for program / design insight, not clinical risk prediction."
+  ]
+}
