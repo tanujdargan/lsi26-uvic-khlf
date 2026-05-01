@@ -74,7 +74,7 @@ def render_home() -> None:
     st.markdown(
         "- **Executive Overview** — stakeholder summary: scale, growth, traffic "
         "quality, and final recommendations.\n"
-        "- **Raw EDA** — what GA4 reports without any filtering. Establishes the "
+        "- **Raw GA4 EDA** — what GA4 reports without any filtering. Establishes the "
         "provenance baseline.\n"
         "- **Traffic Quality Audit** — a transparent, rule-based review of "
         "bot-suspicion signals across days, countries, content, and events.\n"
