@@ -1,65 +1,105 @@
-# Upopolis GA4 Analysis
+# Upopolis Analytics Dashboard
+
+![Upopolis dashboard home page](images/Home.png)
 
 This repository analyzes Google Analytics 4 data for Upopolis, a Kids Health
-Links Foundation platform.
+Links Foundation platform. The project turns a stacked GA4 export into a
+Streamlit dashboard, reproducible notebooks, and generated analysis artifacts
+for stakeholder reporting.
 
-The work is organized as a simple notebook sequence:
+The current project state is:
+
+- raw GA4 EDA is complete
+- traffic-quality / bot-suspicion audit is complete
+- bot-aware engagement baseline is complete
+- final bot-aware EDA dashboard is complete
+- aggregate user journey UMAP analysis is complete
+
+The work is intentionally careful about what the available data can and cannot
+prove. The current GA4 file is aggregate data, not session-level or user-level
+tracking. That means the dashboard can support population-level engagement,
+traffic quality, content discovery, and ideal journey analysis. It should not be
+presented as individual youth disengagement prediction.
+
+## Project Goal
+
+The proposal asks for a Youth Engagement Analysis Tool that helps Upopolis and
+KHLF understand engagement trends, retention signals, program effectiveness,
+and funder-ready outcomes.
+
+This repository currently delivers the foundation for that tool:
+
+- a stakeholder-friendly dashboard
+- bot-aware engagement metrics
+- transparent data-quality warnings
+- aggregate content journey mapping
+- plain-English methodology and limitations
+
+Because BigQuery/session-level data is not currently available, the project
+uses an aggregate journey approach instead of claiming to observe exact user
+paths.
+
+## Data
+
+Main input:
+
+```text
+data/full_data.csv
+```
+
+Current snapshot:
+
+```text
+June 1, 2023 to April 13, 2026
+1,048 days of GA4 history
+16 parsed GA4 report sections
+```
+
+The export is a stack of smaller GA4 reports, including daily active users,
+new users, engagement time, traffic channels, countries, retention cohorts,
+page views, and event counts. The shared parser lives in:
+
+```text
+upopolis/io.py
+```
+
+## Dashboard
+
+Run the dashboard from the repo root:
+
+```bash
+PYTHONPATH=. streamlit run streamlit_app.py
+```
+
+Dashboard pages:
+
+| Page | Purpose |
+|---|---|
+| Home | Entry page and dataset summary |
+| Executive Overview | Stakeholder summary of the main findings |
+| Methodology | Definitions, thresholds, assumptions, and limitations |
+| Raw GA4 EDA | Original unfiltered GA4 exploration |
+| Traffic Quality Audit | Bot-suspicion and traffic-quality review |
+| Bot Aware Baseline | Raw vs bot-aware vs conservative KPI comparison |
+| Final Bot Aware EDA | Stakeholder-facing bot-aware EDA |
+| Aggregate User Journey | UMAP-based aggregate content journey map |
+
+The stakeholder-facing result is the Final Bot Aware EDA plus the Aggregate
+User Journey page.
+
+## Notebook Workflow
+
+Run the notebooks in this order:
 
 ```text
 1. notebooks/upoplis_intial_eda.ipynb
 2. notebooks/bot_traffic_quality_audit.ipynb
 3. notebooks/bot_aware_engagement_baseline.ipynb
 4. notebooks/upopolis_final_bot_aware_eda.ipynb
+5. notebooks/aggregate_user_journey_umap.ipynb
 ```
 
-The main idea is straightforward:
-
-1. First, understand the raw GA4 traffic.
-2. Then, check whether some traffic looks automated or low quality.
-3. Then, recompute engagement numbers with those traffic-quality warnings in
-   mind.
-4. Finally, present the original EDA visuals again using the bot-aware outputs.
-
-This is important because the project goal is not just to count website visits.
-The goal is to build trustworthy engagement and retention insight for Upopolis.
-If automated traffic is mixed into the numbers, the analysis can make real youth
-engagement look weaker or noisier than it actually is.
-
-## The Data
-
-The main data file is:
-
-```text
-data/full_data.csv
-```
-
-This is a GA4 export covering:
-
-```text
-June 1, 2023 to April 13, 2026
-```
-
-The file is not one clean table. It is a stack of smaller GA4 reports, such as:
-
-- daily active users
-- daily new users
-- engagement time
-- traffic channels
-- countries
-- retention cohorts
-- page views
-- events
-
-The notebooks use the shared parser in:
-
-```text
-upopolis/io.py
-```
-
-That parser splits the GA4 export into named tables so the notebooks can reuse
-the same clean inputs.
-
-## Notebook 1: Initial EDA
+### 1. Raw GA4 EDA
 
 File:
 
@@ -69,45 +109,24 @@ notebooks/upoplis_intial_eda.ipynb
 
 Purpose:
 
-This notebook answers the basic question:
+Establishes the original GA4 baseline: daily users, new users, monthly trends,
+weekday patterns, acquisition channels, countries, page views, events, and raw
+retention cohorts.
+
+Key raw numbers:
 
 ```text
-What does the raw GA4 data say?
+Active user-days:          41,913
+Average daily active users: 39.99
+Peak DAU:                    352 on February 11, 2026
+Total new users:          36,998
+Returning activity share:  11.8%
 ```
 
-It looks at:
+The raw EDA is useful, but it is not the final interpretation because several
+patterns suggest traffic-quality risk.
 
-- daily active users
-- new users
-- estimated returning users
-- monthly traffic
-- weekday patterns
-- channels
-- countries
-- page views
-- events
-- retention cohorts
-
-Important raw findings:
-
-- The dataset has 1,048 days of GA4 history.
-- Raw active user-days are 41,913.
-- Raw average daily active users are about 40.
-- Raw peak DAU is 352 on February 11, 2026.
-- Raw new-user activity share is about 88%.
-- Raw returning activity share is about 12%.
-- GA4 engagement time is almost zero, which may mean tracking is incomplete or
-  much of the traffic is shallow.
-- Country and retention patterns need traffic-quality review before being used
-  for strategy.
-
-Plain-English interpretation:
-
-The EDA gives the first picture of the site, but it should not be the final
-answer. Several patterns look unusual enough that the next step must be a
-traffic-quality check.
-
-## Notebook 2: Bot / Traffic-Quality Audit
+### 2. Traffic Quality Audit
 
 File:
 
@@ -123,111 +142,27 @@ analysis/bot_traffic_quality_audit/
 
 Purpose:
 
-This notebook asks:
+Flags days and patterns that look bot-suspicious or low quality. This is not a
+confirmed bot detector. It is a transparent warning system based on aggregate
+GA4 signals.
+
+Current audit summary:
 
 ```text
-Which parts of the GA4 traffic look suspicious or low quality?
+Total days analyzed:       1,048
+Tracking warm-up days:        90
+Bot-suspicious days:         278
+Uncertain days:              178
+ARIMA anomaly days:           43
+Review-country share:       40.5%
+Suspicious page-title share:  6.2%
+Passive/basic event share:   99.8%
 ```
 
-It does not claim to prove which visits are bots. The current GA4 export is
-aggregate data, so it does not include enough detail to identify individual
-automated sessions.
+The first nonzero traffic day is June 15, 2023. The first 90 days after that
+are treated as a tracking warm-up period, not as bot traffic.
 
-Instead, the notebook creates a traffic-quality warning system.
-
-It checks for:
-
-- very high new-user share
-- very low engagement time
-- traffic spikes
-- weak returning activity
-- unusual country concentration
-- suspicious page-title patterns
-- event mix dominated by basic page-load events
-
-It also uses ARIMA/SARIMA-style anomaly detection.
-
-Plain-English ARIMA explanation:
-
-ARIMA is a traffic expectation tool. It learns what normal daily traffic usually
-looks like, then compares each real day against that expectation.
-
-If the site usually gets about 30 users but suddenly gets 250, ARIMA flags that
-day as unusual.
-
-ARIMA does not prove the traffic is bots. It only says:
-
-```text
-This day deserves review.
-```
-
-## Tracking Warm-Up Period
-
-The audit now handles the start of GA4 tracking separately.
-
-The first nonzero traffic day is:
-
-```text
-June 15, 2023
-```
-
-The first 90 days after that are labelled:
-
-```text
-tracking_warmup_period
-```
-
-This covers:
-
-```text
-June 15, 2023 to September 12, 2023
-```
-
-Why this matters:
-
-At the start of a tracking window, almost everyone looks like a new user.
-Almost nobody has had time to return yet. Rolling averages are also unstable
-because the previous days are mostly zero.
-
-So early traffic can look suspicious even when it is just normal startup
-behavior.
-
-The notebook now treats those early days as a measurement caveat, not as
-bot-suspicious traffic.
-
-## Current Traffic-Quality Results
-
-The updated audit summary is saved here:
-
-```text
-analysis/bot_traffic_quality_audit/audit_summary.json
-```
-
-Current results:
-
-```text
-Total days analyzed:              1,048
-Tracking warm-up days:               90
-Bot-suspicious days:                278
-Uncertain days:                     178
-ARIMA anomaly days:                  43
-Rule + ARIMA overlap days:           43
-```
-
-Other important signals:
-
-```text
-Review-country share of users:     40.5%
-Suspicious page-title share:        6.2%
-Passive/basic event share:         99.8%
-```
-
-Plain-English interpretation:
-
-There is enough traffic-quality risk that raw GA4 numbers should not be used
-alone for retention, disengagement, or funder reporting.
-
-## Notebook 3: Bot-Aware Engagement Baseline
+### 3. Bot-Aware Engagement Baseline
 
 File:
 
@@ -243,31 +178,13 @@ analysis/bot_aware_engagement_baseline/
 
 Purpose:
 
-This notebook asks:
-
-```text
-How do the main engagement numbers change after suspicious traffic is separated?
-```
-
-It compares three views:
+Compares three versions of the same engagement baseline:
 
 | View | Meaning |
 |---|---|
 | Raw baseline | Every day in GA4 |
-| Bot-aware baseline | Excludes days labelled bot-suspicious |
+| Bot-aware baseline | Excludes days labelled `bot_suspicious` |
 | Conservative baseline | Keeps only the cleanest days |
-
-The bot-aware baseline still includes the early tracking warm-up period. That is
-intentional. Warm-up days are not treated as bots; they are treated as early
-measurement context.
-
-## Current Bot-Aware Results
-
-The updated summary is saved here:
-
-```text
-analysis/bot_aware_engagement_baseline/bot_aware_engagement_summary.json
-```
 
 Headline comparison:
 
@@ -281,16 +198,12 @@ Headline comparison:
 | Total new users | 36,998 | 17,208 |
 | Returning activity share | 11.8% | 18.5% |
 
-Plain-English interpretation:
+Interpretation:
 
-The raw data makes Upopolis look larger but also more new-user-heavy. After
-removing bot-suspicious days, the typical day is smaller, the peak is less
-extreme, and returning activity looks stronger.
+Raw GA4 makes the platform look larger and more new-user-heavy. The bot-aware
+baseline is smaller but more defensible for stakeholder reporting.
 
-That means some of the raw traffic was probably inflating reach and depressing
-the apparent quality of engagement.
-
-## Notebook 4: Final Bot-Aware EDA
+### 4. Final Bot-Aware EDA
 
 File:
 
@@ -300,67 +213,143 @@ notebooks/upopolis_final_bot_aware_eda.ipynb
 
 Purpose:
 
-This is the final readout notebook. It uses the generated CSV and JSON files
-from the traffic-quality audit and bot-aware baseline, then recreates the same
-major visualization set as the original EDA.
+Recreates the original EDA flow using the bot-aware outputs and clear caveats.
+This is the safest version to use for reporting.
 
-It includes:
+It covers:
 
-- KPI snapshot
-- daily visitors over time
-- monthly active user-days
-- weekday traffic
+- headline KPIs
+- daily visitors
+- monthly active-user trends
+- weekday patterns
 - acquisition channels
-- country distribution
-- 30-day / 7-day / 1-day trend views
-- retention heatmaps
+- countries
+- trend windows
+- retention cohorts
 - content and event views
 - new vs returning users
-- correlation matrix
-- final bot-aware findings
+- correlations
+- final findings
 
-Important note:
-
-Some GA4 sections do not have true bot-filtered equivalents in the generated
-CSV files. For those sections, the final notebook keeps the original
-visualization style but clearly says when the chart is still raw GA4 context.
-This applies mainly to acquisition channels, event counts, and cohort
+Some GA4 sections are still raw rollups because they cannot be filtered at the
+daily or user level. This applies mainly to channels, events, and cohort
 retention.
+
+### 5. Aggregate User Journey UMAP
+
+File:
+
+```text
+notebooks/aggregate_user_journey_umap.ipynb
+```
+
+Output folder:
+
+```text
+analysis/aggregate_user_journey/
+```
+
+Purpose:
+
+Creates an aggregate content journey map without BigQuery or session-level
+tracking. It does not show the exact path any one user took. Instead, it maps
+the Upopolis content ecosystem and compares ideal user journeys against
+aggregate page attention.
+
+Generated outputs:
+
+```text
+analysis/aggregate_user_journey/aggregate_journey_umap.csv
+analysis/aggregate_user_journey/journey_stage_summary.csv
+analysis/aggregate_user_journey/ideal_journey_summary.csv
+analysis/aggregate_user_journey/aggregate_user_journey_summary.json
+analysis/aggregate_user_journey/aggregate_journey_map.png
+analysis/aggregate_user_journey/journey_stage_views.png
+analysis/aggregate_user_journey/ideal_journey_flags.png
+```
+
+Current aggregate journey findings:
+
+```text
+Canonical pages mapped:       2,240
+Canonical page views:       104,743
+Embedding method:              UMAP
+Mission-aligned view share:   16.1%
+Admin/noise view share:       19.2%
+```
+
+Top journey-stage shares:
+
+| Stage | View share |
+|---|---:|
+| Entry / Orientation | 31.8% |
+| Admin / Noise | 19.2% |
+| Unclassified | 13.0% |
+| Browse / Directory | 8.9% |
+| Program / Event | 7.7% |
+| Professional / Caregiver | 5.8% |
+| Account / Login | 5.3% |
+| Medical Information | 4.9% |
+| Coping / Emotional Support | 1.8% |
+| Peer / Community Support | 1.7% |
 
 Plain-English interpretation:
 
-This is the notebook to use when presenting the current project state. It keeps
-the familiar EDA flow but makes the bot-aware caveats visible throughout.
+The site receives attention at the entry and navigation layer, but the pages
+most closely tied to the ideal support journey receive a smaller share of total
+views. This is useful for content discovery and program design. It is not
+proof of individual drop-off.
 
-## What We Can Trust Right Now
+## What Can Be Trusted Right Now
 
 Higher confidence:
 
-- the raw GA4 export has enough data for trend exploration
-- traffic grew strongly during parts of 2025 and early 2026
-- there are traffic-quality risks that must be handled
+- the GA4 export is parsed consistently
+- raw usage trends are available for the full reporting window
+- traffic-quality risk is real enough to affect reporting
 - bot-aware average DAU is more defensible than raw average DAU
-- single-day peaks should not be used without review
+- single-day traffic peaks should be reviewed before being quoted
+- aggregate content journey mapping can identify discovery gaps
 
 Medium confidence:
 
-- country mix is useful for review, but not proof of real users in those
-  countries
-- content/page analysis is useful, but crawler-like titles need to be separated
+- country mix is useful for review but not proof of real program reach
+- content and page-view analysis is useful but may include crawler activity
 - returning activity share improves after suspicious days are removed
+- UMAP is useful as a visual content map, not as exact journey tracking
 
 Low confidence until better data is available:
 
-- clinical disengagement conclusions
-- individual churn prediction
+- individual youth disengagement
+- clinical risk flags
 - exact user-level retention
-- definitive bot classification
+- exact page-to-page paths
+- confirmed bot classification
 
-## What This Analysis Does Not Prove
+## Data Limitations
 
-The notebooks do not prove that a specific user or session is a bot.
+The current work should be described as:
 
-To do that properly, the project would need more detailed data, such as:
+```text
+aggregate GA4 analysis with bot-aware traffic-quality review
+```
+
+and:
+
+```text
+aggregate content journey mapping
+```
+
+It should not be described as:
+
+```text
+confirmed bot detection
+individual churn prediction
+clinical disengagement risk scoring
+session-level journey tracking
+```
+
+The project would need more detailed data for those claims, such as:
 
 - GA4 BigQuery export
 - session-level events
@@ -369,105 +358,116 @@ To do that properly, the project would need more detailed data, such as:
 - IP or network information
 - full page paths
 - server logs
+- reliable engagement-time instrumentation
 
-The current work should be described as:
-
-```text
-bot-suspicion and traffic-quality analysis
-```
-
-not:
+## Repository Structure
 
 ```text
-confirmed bot detection
+streamlit_app.py                         # Streamlit dashboard entrypoint
+pages/                                   # Dashboard pages
+upopolis/                                # Parser, metrics, charts, dashboard helpers
+notebooks/                               # Reproducible notebook workflow
+analysis/bot_traffic_quality_audit/      # Traffic-quality outputs
+analysis/bot_aware_engagement_baseline/  # Bot-aware baseline outputs
+analysis/aggregate_user_journey/         # UMAP journey outputs
+data/full_data.csv                       # Canonical GA4 export
+images/Home.png                          # Dashboard home screenshot
+tests/                                   # Parser and quality tests
 ```
 
-## Recommended Next Step
+Additional analysis folders under `analysis/` and `ml/` contain earlier or
+experimental work. The primary stakeholder workflow is the notebook chain and
+dashboard described above.
 
-The next analytical step is to define meaningful engagement with the Upopolis /
-KHLF team.
+## Setup
 
-Questions to answer:
-
-- What should count as meaningful engagement?
-- Is one visit enough, or should a user return?
-- Which pages represent mission-aligned engagement?
-- Which events show real interaction?
-- When is non-return concerning?
-- When might non-return mean recovery, discharge, or one-time information use?
-
-After those definitions are agreed on, the project can move into retention and
-disengagement analysis.
-
-Recommended order:
-
-```text
-EDA
--> traffic-quality audit
--> bot-aware engagement baseline
--> define meaningful engagement
--> define possible disengagement
--> build retention/disengagement analysis
--> update dashboard/reporting
-```
-
-## How To Run
-
-Install dependencies:
+Create a virtual environment:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install pandas numpy matplotlib seaborn scipy statsmodels \
-    scikit-learn jupyter pyarrow streamlit plotly pytest
+source .venv/bin/activate
 ```
 
-Run parser checks:
+Install the main dependencies:
 
 ```bash
-.venv/bin/python -m upopolis validate
-.venv/bin/python -m upopolis sections
+pip install pandas numpy matplotlib seaborn scipy statsmodels scikit-learn \
+    umap-learn jupyter streamlit plotly pytest
 ```
 
-Open the notebooks:
+If `umap-learn` is unavailable, the aggregate journey notebook is designed to
+fall back to a simpler 2D projection, but UMAP is recommended.
+
+## Useful Commands
+
+Run tests:
+
+```bash
+python -m pytest -q
+```
+
+Run parser section summary:
+
+```bash
+python -m upopolis sections
+```
+
+Run validation:
+
+```bash
+python -m upopolis validate
+```
+
+Note: validation currently reports raw retention-cohort monotonicity warnings.
+That is an expected data caveat and is why retention is treated carefully in
+the dashboard.
+
+Run dashboard:
+
+```bash
+PYTHONPATH=. streamlit run streamlit_app.py
+```
+
+Open notebooks:
 
 ```bash
 jupyter notebook notebooks/upoplis_intial_eda.ipynb
 jupyter notebook notebooks/bot_traffic_quality_audit.ipynb
 jupyter notebook notebooks/bot_aware_engagement_baseline.ipynb
 jupyter notebook notebooks/upopolis_final_bot_aware_eda.ipynb
+jupyter notebook notebooks/aggregate_user_journey_umap.ipynb
 ```
 
-Run the Streamlit app:
+## Recommended Reporting Language
 
-```bash
-PYTHONPATH=. .venv/bin/streamlit run streamlit_app.py
-```
+Use:
 
-## Key Files
+> The EDA and bot-aware baseline are complete. The current dashboard provides
+> aggregate engagement trends, traffic-quality review, and aggregate content
+> journey mapping from the GA4 data currently available.
 
-```text
-data/full_data.csv
-notebooks/upoplis_intial_eda.ipynb
-notebooks/bot_traffic_quality_audit.ipynb
-notebooks/bot_aware_engagement_baseline.ipynb
-notebooks/upopolis_final_bot_aware_eda.ipynb
-analysis/bot_traffic_quality_audit/
-analysis/bot_aware_engagement_baseline/
-upopolis/io.py
-streamlit_app.py
-```
+Avoid:
 
-## Bottom Line
+> The model predicts youth disengagement.
 
-The EDA is complete. The traffic-quality audit is complete. The bot-aware
-engagement baseline is complete. The final bot-aware EDA notebook is complete
-and has been executed end to end.
+Use:
 
-The project is now ready for the next decision step:
+> The aggregate journey map shows where Upopolis content supports or fails to
+> support ideal user journeys.
 
-```text
-agree on what meaningful engagement and possible disengagement mean for Upopolis
-```
+Avoid:
 
-Once that is defined, retention and disengagement analysis can be built on a
-cleaner and more defensible foundation.
+> The journey map shows exactly how users moved through the site.
+
+## Current Bottom Line
+
+The project is ready for stakeholder review and aggregate journey discussion.
+
+The next useful decision is not to force a weak churn model. It is to review the
+bot-aware findings and aggregate user journey map with KHLF / Upopolis, then
+agree on what meaningful engagement and possible disengagement should mean for
+this platform.
+
+Once session-level or BigQuery data becomes available, the project can move
+from aggregate journey mapping toward true user-level retention and
+disengagement analysis.
