@@ -49,9 +49,9 @@ from upopolis.dashboard_ui import (
 )
 
 
-configure_page("Raw EDA")
+configure_page("Raw GA4 EDA")
 page_header(
-    "Raw exploratory data analysis",
+    "Raw exploratory data analysis of GA4",
     "Every GA4 number, no filtering. This is the provenance baseline — "
     "compare it against the Final Bot-Aware EDA page for the cleaned view.",
 )

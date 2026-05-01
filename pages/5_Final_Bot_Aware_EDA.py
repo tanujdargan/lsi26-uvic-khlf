@@ -35,6 +35,7 @@ from upopolis.dashboard_data import (
     load_bundle,
     load_country_baseline,
     load_content_baseline,
+    load_daily_baseline,
 )
 from upopolis.dashboard_metrics import (
     WEEKDAY_ORDER,
@@ -66,6 +67,16 @@ bundle = load_bundle()
 daily_q = daily_with_quality(bundle)
 country_baseline = load_country_baseline()
 content_baseline = load_content_baseline()
+
+# Merge engagement-framework columns from baseline CSV so the extended
+# correlation matrix (notebook section 14) has all the same features.
+_baseline_extra = load_daily_baseline()
+if _baseline_extra is not None:
+    _extra_cols = [c for c in [
+        "Date", "day_engagement_category", "meaningful_share_28d",
+        "sustained_engagement_window", "possible_disengagement_window",
+    ] if c in _baseline_extra.columns]
+    daily_q = daily_q.merge(_baseline_extra[_extra_cols], on="Date", how="left")
 
 date_min = daily_q["Date"].min().date()
 date_max = daily_q["Date"].max().date()
@@ -296,20 +307,24 @@ with tabs[9]:
 # --- Correlations tab ---
 with tabs[10]:
     section_header("Daily correlations (filtered view)")
-    cols = [c for c in ["Active users", "New users", "Returning users",
-                        "30 days", "7 days", "1 day", "IsWeekend",
-                        "bot_suspicion_score"]
-            if c in daily_view.columns]
+    cols = [c for c in [
+        "Active users", "New users", "Returning users",
+        "engagement_seconds", "30 days", "7 days", "1 day",
+        "IsWeekend", "bot_suspicion_score", "arima_anomaly",
+        "sustained_engagement_window", "possible_disengagement_window",
+    ] if c in daily_view.columns]
     corr = correlation_matrix(daily_view, cols)
     col1, col2 = st.columns([1, 1])
     with col1:
         st.plotly_chart(correlation_heatmap(corr), width='stretch')
     with col2:
         st.markdown("**Descriptive statistics**")
-        desc_cols = [c for c in ["Active users", "New users",
-                                 "Returning users", "30 days", "7 days",
-                                 "bot_suspicion_score"]
-                     if c in daily_view.columns]
+        desc_cols = [c for c in [
+            "Active users", "New users", "Returning users",
+            "engagement_seconds", "30 days", "7 days",
+            "bot_suspicion_score", "arima_anomaly",
+            "sustained_engagement_window", "possible_disengagement_window",
+        ] if c in daily_view.columns]
         st.dataframe(daily_view[desc_cols].describe().round(2),
                      width='stretch', height=440)
 

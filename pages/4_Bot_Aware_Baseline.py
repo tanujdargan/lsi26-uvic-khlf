@@ -13,8 +13,10 @@ import streamlit as st
 from upopolis.dashboard_charts import (
     country_bar_with_review,
     content_bar_with_suspicion,
+    engagement_framework_chart,
     kpi_comparison_bars,
     raw_vs_bot_aware_chart,
+    rolling_share_chart,
     sensitivity_chart,
     style_axes,
 )
@@ -80,7 +82,8 @@ baseline_f = filter_by_date(daily_baseline, filters.date_min, filters.date_max)
 tabs = st.tabs([
     "Baseline Framing", "Daily Baseline", "Three Views", "Core Metrics",
     "Raw vs Bot-Aware", "New vs Returning", "Content Baseline",
-    "Country Baseline", "Retention Caution", "Key Findings",
+    "Country Baseline", "Retention Caution", "Engagement Framework",
+    "Key Findings",
 ])
 
 # --- Baseline Framing tab ---
@@ -222,6 +225,17 @@ with tabs[5]:
                               title="Acquisition vs returning volume"),
             width='stretch',
         )
+    daily_q_f = filter_by_date(daily_q, filters.date_min, filters.date_max)
+    st.plotly_chart(
+        rolling_share_chart(daily_q_f),
+        width='stretch',
+    )
+    callout(
+        "The 30-day rolling window smooths day-to-day noise. Where the "
+        "bot-aware line (dashed) diverges from raw, a sustained influx of "
+        "new bot-suspicious users is pulling the raw share up.",
+        kind="info",
+    )
 
 # --- Content Baseline tab ---
 with tabs[6]:
@@ -290,8 +304,69 @@ with tabs[8]:
         ])
         st.caption(rs.get("filter_applied", ""))
 
-# --- Key Findings tab ---
+# --- Engagement Framework tab ---
 with tabs[9]:
+    section_header(
+        "Engagement framework",
+        "Each day is classified by whether it meets the meaningful-engagement "
+        "threshold (≥30% returning AND ≥30 s avg engagement time).",
+    )
+    if "day_engagement_category" in baseline_f.columns:
+        st.plotly_chart(
+            engagement_framework_chart(baseline_f),
+            width='stretch',
+        )
+        sus_days = baseline_f[baseline_f["traffic_quality_label"] == "bot_suspicious"]
+        eng_counts = baseline_f["day_engagement_category"].value_counts()
+        sustained_count = int(baseline_f.get("sustained_engagement_window",
+                                             pd.Series(dtype=int)).sum()) \
+            if "sustained_engagement_window" in baseline_f.columns else None
+        diseng_count = int(baseline_f.get("possible_disengagement_window",
+                                          pd.Series(dtype=int)).sum()) \
+            if "possible_disengagement_window" in baseline_f.columns else None
+        rows = [
+            ("Meaningful-engagement days",
+             f"{eng_counts.get('meaningful_engagement', 0):,}", None),
+            ("Light-engagement days",
+             f"{eng_counts.get('light_engagement', 0):,}", None),
+            ("No-reach days",
+             f"{eng_counts.get('no_reach', 0):,}", None),
+        ]
+        if sustained_count is not None:
+            rows.append(("Sustained-engagement windows",
+                         f"{sustained_count:,}",
+                         "≥50% meaningful over 28 days"))
+        if diseng_count is not None:
+            rows.append(("Possible-disengagement windows",
+                         f"{diseng_count:,}",
+                         ">30% AU drop after sustained period"))
+        metric_row(rows[:4])
+        if len(rows) > 4:
+            metric_row(rows[4:])
+    if engagement and "engagement_framework_share" in engagement:
+        fw = engagement["engagement_framework_share"]
+        rows_fw = []
+        for view_key, label in [("raw_baseline", "Raw"),
+                                ("bot_aware_baseline", "Bot-aware")]:
+            m = fw.get(view_key, {})
+            rows_fw.append({
+                "View": label,
+                "Meaningful": f"{m.get('share_meaningful_engagement', 0) * 100:.1f}%",
+                "Light engagement": f"{m.get('share_light_engagement', 0) * 100:.1f}%",
+                "No reach": f"{m.get('share_no_reach', 0) * 100:.1f}%",
+            })
+        st.dataframe(pd.DataFrame(rows_fw), width='stretch', hide_index=True)
+        callout(
+            "<strong>Interpretation.</strong> If nearly all days fall in "
+            "<em>light_engagement</em> or <em>no_reach</em>, the platform "
+            "has not yet achieved consistent retention-grade engagement. "
+            "Use <em>meaningful_engagement</em> day counts as a leading "
+            "indicator when comparing grant periods.",
+            kind="info",
+        )
+
+# --- Key Findings tab ---
+with tabs[10]:
     section_header("Key findings")
     if engagement:
         raw = engagement["baseline_metrics"]["raw_baseline"]

@@ -643,3 +643,90 @@ def sensitivity_chart(comparison_df: pd.DataFrame, *,
                       xaxis_title=None, yaxis_title="Value")
     fig.update_xaxes(tickangle=-15)
     return style_axes(fig, height=420)
+
+
+def engagement_framework_chart(baseline_df: pd.DataFrame, *,
+                                title: str = "Day classification by engagement framework"
+                                ) -> go.Figure:
+    """Bar chart of day counts per day_engagement_category.
+
+    Categories: meaningful_engagement / light_engagement / no_reach.
+    """
+    if baseline_df is None or "day_engagement_category" not in baseline_df.columns:
+        return style_axes(go.Figure(), height=320)
+    category_order = ["meaningful_engagement", "light_engagement", "no_reach"]
+    counts = baseline_df["day_engagement_category"].value_counts()
+    counts = counts.reindex([c for c in category_order if c in counts.index]).fillna(0)
+    color_map = {
+        "meaningful_engagement": PALETTE["cleaned"],
+        "light_engagement": PALETTE["suspicious"],
+        "no_reach": PALETTE["muted"],
+    }
+    colors = [color_map.get(c, PALETTE["active"]) for c in counts.index]
+    fig = go.Figure(go.Bar(
+        x=counts.index, y=counts.values,
+        marker=dict(color=colors, line=dict(color="white", width=1)),
+        text=[f"{int(v):,}" for v in counts.values],
+        textposition="outside",
+        hovertemplate="<b>%{x}</b><br>Days: %{y:,}<extra></extra>",
+    ))
+    fig.update_layout(title=title, xaxis_title=None,
+                      yaxis_title="Days", showlegend=False)
+    return style_axes(fig, height=360, legend_top=False)
+
+
+def rolling_share_chart(daily_q: pd.DataFrame, *, window: int = 30,
+                        title: str = "30-day rolling acquisition mix — raw vs bot-aware"
+                        ) -> go.Figure:
+    """Two-panel chart: rolling new-user share and returning-user share,
+    raw vs bot-aware (suspicious days masked to zero before rolling)."""
+    if daily_q is None or daily_q.empty:
+        return style_axes(go.Figure(), height=320)
+    from plotly.subplots import make_subplots as _make_subplots
+    df = daily_q.sort_values("Date").copy()
+    min_p = max(5, window // 3)
+
+    raw_roll_active = df["Active users"].rolling(window, min_periods=min_p).sum()
+    raw_roll_new = df["New users"].rolling(window, min_periods=min_p).sum()
+    raw_new_share = (raw_roll_new / raw_roll_active.replace(0, np.nan)) * 100
+    raw_ret_share = 100 - raw_new_share
+
+    is_sus = (df.get("traffic_quality_label",
+                     pd.Series([""] * len(df), index=df.index))
+              == "bot_suspicious")
+    bot_active = df["Active users"].where(~is_sus, 0)
+    bot_new = df["New users"].where(~is_sus, 0)
+    bot_roll_active = bot_active.rolling(window, min_periods=min_p).sum()
+    bot_roll_new = bot_new.rolling(window, min_periods=min_p).sum()
+    bot_new_share = (bot_roll_new / bot_roll_active.replace(0, np.nan)) * 100
+    bot_ret_share = 100 - bot_new_share
+
+    fig = _make_subplots(
+        rows=2, cols=1, shared_xaxes=True,
+        subplot_titles=["New-user share (30-day rolling)",
+                        "Returning-user share (30-day rolling)"],
+        vertical_spacing=0.12,
+    )
+    fig.add_trace(go.Scatter(
+        x=df["Date"], y=raw_new_share, name="New share — raw",
+        mode="lines", line=dict(color=PALETTE["active"], width=2),
+        hovertemplate="<b>%{x|%b %d, %Y}</b><br>Raw new: %{y:.1f}%<extra></extra>",
+    ), row=1, col=1)
+    fig.add_trace(go.Scatter(
+        x=df["Date"], y=bot_new_share, name="New share — bot-aware",
+        mode="lines", line=dict(color=PALETTE["cleaned"], width=2, dash="dash"),
+        hovertemplate="<b>%{x|%b %d, %Y}</b><br>Bot-aware new: %{y:.1f}%<extra></extra>",
+    ), row=1, col=1)
+    fig.add_trace(go.Scatter(
+        x=df["Date"], y=raw_ret_share, name="Returning share — raw",
+        mode="lines", line=dict(color=PALETTE["returning"], width=2),
+        hovertemplate="<b>%{x|%b %d, %Y}</b><br>Raw returning: %{y:.1f}%<extra></extra>",
+    ), row=2, col=1)
+    fig.add_trace(go.Scatter(
+        x=df["Date"], y=bot_ret_share, name="Returning share — bot-aware",
+        mode="lines", line=dict(color=PALETTE["new"], width=2, dash="dash"),
+        hovertemplate="<b>%{x|%b %d, %Y}</b><br>Bot-aware returning: %{y:.1f}%<extra></extra>",
+    ), row=2, col=1)
+    fig.update_yaxes(title_text="% of active users", ticksuffix="%")
+    fig.update_layout(title=title, hovermode="x unified")
+    return style_axes(fig, height=600)

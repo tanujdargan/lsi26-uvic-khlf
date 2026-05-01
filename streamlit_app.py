@@ -167,7 +167,7 @@ def render_home() -> None:
 selected_page = st.navigation([
     st.Page(render_home, title="Home", default=True),
     st.Page("pages/1_Executive_Overview.py", title="Executive Overview"),
-    st.Page("pages/2_Raw_EDA.py", title="Raw EDA"),
+    st.Page("pages/2_Raw_EDA.py", title="Raw GA4 EDA"),
     st.Page("pages/3_Traffic_Quality_Audit.py", title="Traffic Quality Audit"),
     st.Page("pages/4_Bot_Aware_Baseline.py", title="Bot Aware Baseline"),
     st.Page("pages/5_Final_Bot_Aware_EDA.py", title="Final Bot Aware EDA"),
