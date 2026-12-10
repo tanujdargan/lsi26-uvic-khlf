@@ -32,6 +32,7 @@ from upopolis.plotting import UPOPOLIS_PALETTE, apply_style
 from .features import load_daily_frame
 
 ARTIFACTS = Path("ml/artifacts")
+QUALITY_DAILY = Path("analysis/bot_traffic_quality_audit/traffic_quality_daily.csv")
 CHARTS = ARTIFACTS / "charts"
 
 
@@ -40,10 +41,21 @@ def main() -> None:
     bundle = parse_ga4_export(Path("data/full_data.csv"))
     df = load_daily_frame()
 
+    # Grant-facing numbers use the bot-aware day set: days the traffic-quality
+    # audit labels `bot_suspicious` are excluded. Raw totals are kept alongside
+    # for transparency but never used in the headline text.
+    labels = pd.read_csv(QUALITY_DAILY, parse_dates=["Date"])[["Date", "traffic_quality_label"]]
+    df = df.merge(labels, on="Date", how="left")
+    raw_new_users = int(df["new_users"].sum())
+    raw_peak_dau = int(df["dau"].max())
+    excluded_days = int((df["traffic_quality_label"] == "bot_suspicious").sum())
+    window_start, window_end = df["Date"].min(), df["Date"].max()
+    df = df[df["traffic_quality_label"] != "bot_suspicious"].copy()
+
     # ---- Headline impact numbers ----
     total_days = int(len(df))
-    total_active_user_days = int(df["dau"].sum())  # sum across all days
-    total_new_users = int(bundle.new_users_daily["New users"].sum())
+    total_active_user_days = int(df["dau"].sum())  # sum across bot-aware days
+    total_new_users = int(df["new_users"].sum())
     total_sessions = int(bundle.sessions_by_channel["Sessions"].sum()) if bundle.sessions_by_channel is not None else 0
     total_page_views = int(bundle.page_views["Views"].sum()) if bundle.page_views is not None else 0
     countries_reached = int(len(bundle.users_by_country)) if bundle.users_by_country is not None else 0
@@ -82,12 +94,17 @@ def main() -> None:
         "platform": "Upopolis",
         "operator": "Kids Health Links Foundation (KHLF)",
         "data_window": {
-            "start": df["Date"].min().strftime("%Y-%m-%d"),
-            "end": df["Date"].max().strftime("%Y-%m-%d"),
-            "days": total_days,
+            "start": window_start.strftime("%Y-%m-%d"),
+            "end": window_end.strftime("%Y-%m-%d"),
+            "days_bot_aware": total_days,
+            "days_excluded_bot_suspicious": excluded_days,
         },
         "headline_metrics": {
-            "children_and_families_served_unique_users": total_new_users,
+            # GA4 "new users" count browsers/devices, not people, so this is an
+            # upper bound on unique individuals, not "children served".
+            "new_users_bot_aware": total_new_users,
+            "new_users_raw": raw_new_users,
+            "peak_daily_users_raw": raw_peak_dau,
             "active_user_days_delivered": total_active_user_days,
             "average_daily_users": round(avg_dau, 1),
             "peak_daily_users": peak_dau,
@@ -99,15 +116,16 @@ def main() -> None:
         "mission_aligned_content_share_pct": round(mission_share * 100, 2),
         "acquisition_channels": channel_dict,
         "platform_reach_per_year_summary": (
-            f"Upopolis served approximately {total_new_users:,} unique children "
-            f"and family members over {total_days:,} days "
-            f"({total_days/365:.1f} years) at zero acquisition cost. "
-            f"Peak engagement reached {peak_dau} children in a single day. "
-            f"The platform is operated by KHLF without paid marketing — "
-            f"{round(channel_dict.get('Direct', 0) / max(total_new_users, 1) * 100)}% "
-            f"of users arrive via direct visits and "
-            f"{round(channel_dict.get('Organic Search', 0) / max(total_new_users, 1) * 100)}% "
-            f"via organic search."
+            f"Excluding {excluded_days:,} days flagged as likely automated traffic, "
+            f"Upopolis recorded about {total_new_users:,} new users (GA4 counts "
+            f"browsers and devices, not individual people) across {total_days:,} "
+            f"days, with no paid acquisition. The busiest of those days had "
+            f"{peak_dau} users. "
+            f"{round(channel_dict.get('Direct', 0) / max(sum(channel_dict.values()), 1) * 100)}% "
+            f"of new users arrive via direct visits and "
+            f"{round(channel_dict.get('Organic Search', 0) / max(sum(channel_dict.values()), 1) * 100)}% "
+            f"via organic search (channel totals are whole-window GA4 figures "
+            f"and include suspected automated traffic)."
         ),
     }
     (ARTIFACTS / "grant_impact_summary.json").write_text(json.dumps(summary, indent=2))
@@ -120,7 +138,7 @@ def main() -> None:
     ax.axis("off")
     ax.set_title("Lifetime impact", loc="left", fontsize=13, weight="bold")
     cards = [
-        (f"{total_new_users:,}", "children and families served"),
+        (f"{total_new_users:,}", "new users (bot-aware, devices not people)"),
         (f"{total_sessions:,}", "sessions delivered"),
         (f"{total_page_views:,}", "page views to information & community"),
         (f"{countries_reached}", "countries reached"),
@@ -167,7 +185,7 @@ def main() -> None:
     )
 
     fig.suptitle(
-        f"Upopolis impact summary — {df['Date'].min().strftime('%b %Y')} – {df['Date'].max().strftime('%b %Y')}",
+        f"Upopolis impact summary — {window_start.strftime('%b %Y')} – {window_end.strftime('%b %Y')}",
         fontsize=15, weight="bold",
     )
     fig.tight_layout(rect=(0, 0, 1, 0.96))

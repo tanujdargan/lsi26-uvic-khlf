@@ -83,6 +83,11 @@ def ridge_iterative_forecast(
 
     # Start from the most recent 60 days so we can compute lag_28, rolling_30, etc.
     history = df_full.tail(60).copy().reset_index(drop=True)
+    origin = df_full["Date"].min()  # keep days_since_start on the training scale
+    # Future days have no observed new users; carry the recent new-user share
+    # forward instead of leaving NaN (which fillna(0) turned into "0 new users").
+    recent = df_full.tail(28)
+    new_share = float(recent["new_users"].sum() / max(recent["dau"].sum(), 1))
     # We need to iteratively extend history with predicted DAU
     last_date = history["Date"].max()
     all_preds_log: list[float] = []
@@ -114,7 +119,7 @@ def ridge_iterative_forecast(
             extended = pd.concat(
                 [path_history, pd.DataFrame([tmp_row])], ignore_index=True
             )
-            feats = build_features(extended)
+            feats = build_features(extended, origin=origin)
             # Fill NaN dau so log works
             feats["dau"] = feats["dau"].fillna(0)
             # Log-transform the lag/rolling features (matches training)
@@ -134,13 +139,16 @@ def ridge_iterative_forecast(
             # Append to this path's history so lag features reflect predictions
             new_row = tmp_row.copy()
             new_row["dau"] = pred_raw
+            new_row["new_users"] = pred_raw * new_share
             path_history = pd.concat(
                 [path_history, pd.DataFrame([new_row])], ignore_index=True
             )
             if path_idx == 0:
                 future_dates.append(next_date)
 
-    point = paths.mean(axis=0)
+    # Median path: the mean of exp(log + residual) is dragged up by a few
+    # large positive residuals (e.g. the Aug 2026 burst).
+    point = np.median(paths, axis=0)
     lo80 = np.percentile(paths, 10, axis=0)
     hi80 = np.percentile(paths, 90, axis=0)
     lo95 = np.percentile(paths, 2.5, axis=0)

@@ -3,20 +3,20 @@
   "test_horizon_days": 30,
   "forecast_horizon_days": 30,
   "new_users": {
-    "historic_mean": 35.3,
-    "historic_max": 341,
-    "test_mae": 25.192,
-    "test_actual_mean": 54.07,
-    "next_30d_mean": 43.91,
-    "next_30d_total": 1317
+    "historic_mean": 44.62,
+    "historic_max": 1675,
+    "test_mae": 40.166,
+    "test_actual_mean": 64.0,
+    "next_30d_mean": 87.27,
+    "next_30d_total": 2618
   },
   "returning_users": {
-    "historic_mean": 4.7,
+    "historic_mean": 4.71,
     "historic_max": 17,
-    "test_mae": 1.696,
-    "test_actual_mean": 6.0,
-    "next_30d_mean": 5.52,
-    "next_30d_total": 165
+    "test_mae": 2.071,
+    "test_actual_mean": 3.6,
+    "next_30d_mean": 3.52,
+    "next_30d_total": 105
   },
   "interpretation": "If only new_users is rising/falling \u2192 acquisition lever. If only returning_users is moving \u2192 engagement / retention lever."
 }

@@ -165,11 +165,23 @@ def load_daily_frame(path: Path | str | None = None) -> pd.DataFrame:
     df["new_users"] = df["new_users"].astype(float)
     df["engagement_sec"] = df["engagement_sec"].astype(float)
     df["revenue"] = df["revenue"].astype(float)
-    return df
+    # ponytail: GA4 "Reports snapshot" ranges end on the export day, so the last
+    # row is a partial day (2026-04-13 read 16 DAU on export day, 64 once complete).
+    # Always drop it; if exports ever end on a completed day this loses one day.
+    return df.iloc[:-1].reset_index(drop=True)
 
 
-def build_features(df: pd.DataFrame, lag_days=(1, 2, 3, 7, 14, 28)) -> pd.DataFrame:
-    """Attach lag features and calendar features to the daily frame."""
+def build_features(
+    df: pd.DataFrame,
+    lag_days=(1, 2, 3, 7, 14, 28),
+    origin: pd.Timestamp | None = None,
+) -> pd.DataFrame:
+    """Attach lag features and calendar features to the daily frame.
+
+    `origin` anchors `days_since_start`. Pass the full history's first date
+    when building features on a tail slice, or the time index restarts at 0
+    and falls outside the range the models were trained on.
+    """
 
     out = df.copy()
     out["dow"] = out["Date"].dt.dayofweek
@@ -178,7 +190,7 @@ def build_features(df: pd.DataFrame, lag_days=(1, 2, 3, 7, 14, 28)) -> pd.DataFr
     out["day_of_month"] = out["Date"].dt.day
     out["quarter"] = out["Date"].dt.quarter
     out["week_of_year"] = out["Date"].dt.isocalendar().week.astype(int)
-    out["days_since_start"] = (out["Date"] - out["Date"].min()).dt.days
+    out["days_since_start"] = (out["Date"] - (origin or out["Date"].min())).dt.days
 
     for lag in lag_days:
         out[f"lag_{lag}"] = out["dau"].shift(lag)

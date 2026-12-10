@@ -1,48 +1,48 @@
 {
   "models": {
     "persistence": {
-      "mae": 19.933,
-      "rmse": 37.445,
-      "mape_pct": 33.269,
-      "r2": -0.486
+      "mae": 23.8,
+      "rmse": 33.327,
+      "mape_pct": 36.736,
+      "r2": -0.337
     },
     "seasonal_naive": {
-      "mae": 54.825,
-      "rmse": 74.61,
-      "mape_pct": 112.477,
-      "r2": -4.899
+      "mae": 23.7,
+      "rmse": 32.941,
+      "mape_pct": 36.383,
+      "r2": -0.306
     },
     "ridge": {
-      "mae": 39.7,
-      "rmse": 46.883,
-      "mape_pct": 86.8,
-      "r2": -1.329
+      "mae": 23.297,
+      "rmse": 31.097,
+      "mape_pct": 33.774,
+      "r2": -0.164
     },
     "random_forest": {
-      "mae": 63.211,
-      "rmse": 69.244,
-      "mape_pct": 135.908,
-      "r2": -4.081
+      "mae": 22.294,
+      "rmse": 30.511,
+      "mape_pct": 35.761,
+      "r2": -0.12
     },
     "gradient_boosting": {
-      "mae": 42.153,
-      "rmse": 52.557,
-      "mape_pct": 83.61,
-      "r2": -1.927
+      "mae": 21.257,
+      "rmse": 27.094,
+      "mape_pct": 32.407,
+      "r2": 0.117
     },
     "holt_winters": {
-      "mae": 30.982,
-      "rmse": 37.807,
-      "mape_pct": 68.222,
-      "r2": -0.515
+      "mae": 41.58,
+      "rmse": 47.35,
+      "mape_pct": 84.994,
+      "r2": -1.698
     }
   },
-  "best_by_rmse": "persistence",
+  "best_by_rmse": "gradient_boosting",
   "train_days": 305,
   "val_days": 30,
   "test_days": 30,
-  "train_start": "2025-04-14",
-  "train_end": "2026-02-12",
-  "test_start": "2026-03-15",
-  "test_end": "2026-04-13"
+  "train_start": "2025-12-09",
+  "train_end": "2026-10-09",
+  "test_start": "2026-11-09",
+  "test_end": "2026-12-08"
 }

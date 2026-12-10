@@ -11,7 +11,6 @@ from upopolis.dashboard_quality import (
     LABEL_DESCRIPTIONS,
     PROGRAM_REGION_COUNTRIES,
     REQUIRES_VALIDATION_COUNTRIES,
-    SCORE_THRESHOLDS,
     SUSPICIOUS_TITLE_PATTERNS,
 )
 from upopolis.dashboard_ui import (
@@ -92,18 +91,20 @@ st.markdown(
 
 section_header("Bot-suspicion logic")
 st.markdown(
-    "The audit applies five independent rules per day, then averages them "
-    "into a 0–1 score. Rules:"
+    "The audit computes a set of 0/1 rules per day. Thresholds are calibrated "
+    "on a pre-surge reference period (after warm-up, up to 2025-09-30). Rules:"
 )
 for flag, desc in FLAG_DESCRIPTIONS.items():
     st.markdown(f"- **`{flag}`** — {desc}")
 
-st.markdown("**Score → label thresholds:**")
+st.markdown("**Rule → label:**")
 st.markdown(
-    f"- `likely_human_or_normal` if score < {SCORE_THRESHOLDS['uncertain']:.1f}\n"
-    f"- `uncertain` if {SCORE_THRESHOLDS['uncertain']:.1f} ≤ score < {SCORE_THRESHOLDS['bot_suspicious']:.1f}\n"
-    f"- `bot_suspicious` if score ≥ {SCORE_THRESHOLDS['bot_suspicious']:.1f}\n"
-    f"- `tracking_warmup_period` for the first {BOT_THRESHOLDS['tracking_warmup_days']} days"
+    "- `bot_suspicious` — high new-user share **and** unusual volume "
+    "(rolling spike or above the reference ceiling) on the same day\n"
+    "- `uncertain` — only one of those two kinds of evidence\n"
+    "- `likely_human_or_normal` — neither\n"
+    f"- `tracking_warmup_period` for the first {BOT_THRESHOLDS['tracking_warmup_days']} days\n\n"
+    "The suspicion score (mean of the scored flags) is kept for ranking only."
 )
 with st.expander("Threshold values used by the audit"):
     st.json(BOT_THRESHOLDS)

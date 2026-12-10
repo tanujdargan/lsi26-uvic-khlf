@@ -13,15 +13,33 @@ import pytest
 from upopolis import parse_ga4_export, GA4ExportBundle
 from upopolis.schema import validate_ga4_export
 
-def test_parses_canonical_full_data_without_unknown():
-    b = parse_ga4_export()
-    assert b.raw_sections == 16
+DATA = Path(__file__).resolve().parent.parent / "data"
+
+# (file, raw sections, days, end date). The 2026-12-09 export renamed the
+# engagement-time header, dropped the "Country,Active users" section and ships
+# ragged retention rows; the parser normalizes all three.
+EXPORTS = [
+    (DATA / "full_data.csv", 15, 1288, "2026-12-09"),
+    (DATA / "full_data_20260413.csv", 16, 1048, "2026-04-13"),
+]
+
+
+@pytest.mark.parametrize("path,sections,days,end", EXPORTS)
+def test_parses_exports_to_same_schema(path, sections, days, end):
+    b = parse_ga4_export(path)
+    assert b.raw_sections == sections
     assert b.unknown == []
-    assert b.active_users_daily is not None
-    assert len(b.active_users_daily) == 1048
+    assert len(b.active_users_daily) == days
     assert b.window_start == pd.Timestamp("2023-06-01")
-    assert b.window_end == pd.Timestamp("2026-04-13")
-    assert b.window_days == 1048
+    assert b.window_end == pd.Timestamp(end)
+    assert b.window_days == days
+    assert "Average engagement time per active user" in b.engagement_time_daily
+    assert list(b.users_by_country_top.columns) == ["Country", "Active users"]
+    assert len(b.users_by_country_top) == 7
+    weeks = [c for c in b.retention_cohorts.columns if c.startswith("Week ")]
+    assert b.retention_cohorts[weeks].notna().all().all()
+    unrelated = [p for p in validate_ga4_export(b) if "non-monotonic" not in p]
+    assert unrelated == [], unrelated
 
 
 def test_canonical_full_data_validates():
@@ -38,7 +56,7 @@ def test_anchoring_to_real_dates():
     b = parse_ga4_export()
     dates = b.active_users_daily["Date"]
     assert dates.iloc[0] == pd.Timestamp("2023-06-01")
-    assert dates.iloc[-1] == pd.Timestamp("2026-04-13")
+    assert dates.iloc[-1] == pd.Timestamp("2026-12-09")
     assert dates.is_monotonic_increasing
 
 

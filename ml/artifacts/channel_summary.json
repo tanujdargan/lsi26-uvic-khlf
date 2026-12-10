@@ -5,32 +5,32 @@
   "forecast_horizon_days": 30,
   "channels": {
     "Direct": {
-      "test_mae": 14.121,
-      "test_actual_mean": 30.25,
-      "share_pct": 55.96,
-      "next_30d_total": 738,
-      "next_30d_mean": 24.6
+      "test_mae": 25.493,
+      "test_actual_mean": 44.49,
+      "share_pct": 67.04,
+      "next_30d_total": 2033,
+      "next_30d_mean": 67.77
     },
     "Organic Search": {
-      "test_mae": 10.095,
-      "test_actual_mean": 21.6,
-      "share_pct": 39.94,
-      "next_30d_total": 527,
-      "next_30d_mean": 17.58
+      "test_mae": 11.316,
+      "test_actual_mean": 19.73,
+      "share_pct": 29.72,
+      "next_30d_total": 901,
+      "next_30d_mean": 30.06
     },
     "Organic Social": {
-      "test_mae": 0.695,
-      "test_actual_mean": 1.35,
-      "share_pct": 2.5,
-      "next_30d_total": 35,
-      "next_30d_mean": 1.2
+      "test_mae": 0.649,
+      "test_actual_mean": 1.23,
+      "share_pct": 1.86,
+      "next_30d_total": 51,
+      "next_30d_mean": 1.72
     },
     "Referral": {
-      "test_mae": 0.411,
-      "test_actual_mean": 0.85,
-      "share_pct": 1.58,
-      "next_30d_total": 23,
-      "next_30d_mean": 0.77
+      "test_mae": 0.437,
+      "test_actual_mean": 0.87,
+      "share_pct": 1.31,
+      "next_30d_total": 35,
+      "next_30d_mean": 1.18
     }
   }
 }

@@ -208,3 +208,6 @@ __marimo__/
 .virtual_documents/
 .DS_Store
 .claude/
+
+# Service account keys
+*-key.json

@@ -171,7 +171,7 @@ def chart_retention_curves() -> None:
 
 
 def chart_full_history() -> None:
-    """Plot the full 1,048-day DAU history for context."""
+    """Plot the full DAU history for context."""
 
     df = load_daily_frame()
     rolling7 = df["dau"].rolling(7, min_periods=1).mean()

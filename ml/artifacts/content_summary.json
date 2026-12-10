@@ -1,116 +1,116 @@
 {
-  "n_pages_raw": 2671,
-  "n_pages_clean": 2081,
-  "total_views": 97965,
+  "n_pages_raw": 2907,
+  "n_pages_clean": 2205,
+  "total_views": 130155,
   "best_k": 13,
   "silhouette_scores": {
-    "5": 0.0531,
-    "6": 0.0533,
-    "7": 0.0584,
-    "8": 0.0665,
-    "9": 0.0613,
-    "10": 0.0678,
-    "11": 0.0617,
-    "12": 0.0726,
-    "13": 0.0753
+    "5": 0.0542,
+    "6": 0.058,
+    "7": 0.063,
+    "8": 0.0622,
+    "9": 0.0625,
+    "10": 0.0617,
+    "11": 0.0635,
+    "12": 0.0749,
+    "13": 0.0798
   },
   "model": "TF-IDF(1-2 grams) + KMeans",
   "clusters": [
     {
-      "cluster_id": 3,
-      "name": "upopolis / events / settings",
-      "n_pages": 1034,
-      "total_views": 56752,
-      "share_of_clean": 0.5793,
+      "cluster_id": 5,
+      "name": "groups / activity / friends",
+      "n_pages": 1724,
+      "total_views": 86166,
+      "share_of_clean": 0.662,
       "top_terms": [
-        "upopolis",
-        "events",
-        "settings",
+        "groups",
         "activity",
-        "docs",
-        "posts"
+        "friends",
+        "upopolis",
+        "notifications",
+        "groups activity"
       ],
       "top_pages": [
         {
           "canonical": "Docs Archive",
-          "views": 5507
+          "views": 13236
         },
         {
           "canonical": "Webinars",
-          "views": 3065
+          "views": 4340
         },
         {
           "canonical": "About",
-          "views": 2948
+          "views": 3758
         },
         {
           "canonical": "Previous Upedia Webinars",
-          "views": 1954
+          "views": 3258
         },
         {
           "canonical": "Anaesthesia",
-          "views": 1880
+          "views": 2143
         },
         {
           "canonical": "Blog",
-          "views": 1694
+          "views": 2029
         }
       ]
     },
     {
-      "cluster_id": 12,
-      "name": "home / crew / \u00e9quipe",
-      "n_pages": 109,
-      "total_views": 26240,
-      "share_of_clean": 0.2679,
+      "cluster_id": 4,
+      "name": "home / crew / group",
+      "n_pages": 56,
+      "total_views": 32914,
+      "share_of_clean": 0.2529,
       "top_terms": [
         "home",
         "crew",
-        "\u00e9quipe",
+        "group",
         "crew \u00e9quipe",
-        "type",
-        "request membership"
+        "\u00e9quipe",
+        "home test"
       ],
       "top_pages": [
         {
           "canonical": "Home",
-          "views": 24611
+          "views": 29475
         },
         {
-          "canonical": "Home \u2013 UKNOW",
-          "views": 180
-        },
-        {
-          "canonical": "Home \u2013 test groupe",
-          "views": 168
-        },
-        {
-          "canonical": "Home \u2013 UCope",
-          "views": 109
+          "canonical": "Home \u2013 All Things Upopolis",
+          "views": 1677
         },
         {
           "canonical": "Home \u2013 Upopolis Grief Island",
-          "views": 106
+          "views": 221
         },
         {
-          "canonical": "New home",
-          "views": 83
+          "canonical": "Home \u2013 UKNOW",
+          "views": 197
+        },
+        {
+          "canonical": "Home \u2013 test groupe",
+          "views": 171
+        },
+        {
+          "canonical": "Home \u2013 YAP Island",
+          "views": 138
         }
       ]
     },
     {
-      "cluster_id": 6,
-      "name": "groups / groups activity / activity",
-      "n_pages": 187,
-      "total_views": 5928,
-      "share_of_clean": 0.0605,
+      "cluster_id": 11,
+      "name": "grace / mary / mary grace",
+      "n_pages": 35,
+      "total_views": 4402,
+      "share_of_clean": 0.0338,
       "top_terms": [
-        "groups",
-        "groups activity",
-        "activity",
-        "upopolis",
-        "events groups",
-        "invitations"
+        "grace",
+        "mary",
+        "mary grace",
+        "activity mary",
+        "media mary",
+        "messages mary"
       ],
       "top_pages": [
         {
@@ -118,40 +118,40 @@
           "views": 2920
         },
         {
-          "canonical": "Groups",
-          "views": 606
+          "canonical": "Friends \u2013 Mary-Grace.W",
+          "views": 486
         },
         {
-          "canonical": "Groups \u2013 Activity \u2013 Lena.H",
-          "views": 235
+          "canonical": "Notifications \u2013 Mary-Grace.W",
+          "views": 221
         },
         {
-          "canonical": "Groups \u2013 Activity \u2013 Tija UPOPOLIS",
-          "views": 217
+          "canonical": "Messages \u2013 Mary-Grace.W",
+          "views": 170
         },
         {
-          "canonical": "Groups \u2013 Activity \u2013 CharlLee.M",
-          "views": 195
+          "canonical": "Mary-Grace.W",
+          "views": 148
         },
         {
-          "canonical": "Groups \u2013 Activity \u2013 Becki Upopolis",
-          "views": 132
+          "canonical": "Groups \u2013 Mary-Grace.W",
+          "views": 112
         }
       ]
     },
     {
       "cluster_id": 10,
-      "name": "upal / claire upal / claire",
-      "n_pages": 52,
-      "total_views": 1927,
-      "share_of_clean": 0.0197,
+      "name": "claire upal / claire / upal",
+      "n_pages": 19,
+      "total_views": 1654,
+      "share_of_clean": 0.0127,
       "top_terms": [
-        "upal",
         "claire upal",
         "claire",
-        "jenna upal",
-        "jenna",
-        "caelin upal"
+        "upal",
+        "activity claire",
+        "messages claire",
+        "activity"
       ],
       "top_pages": [
         {
@@ -160,119 +160,78 @@
         },
         {
           "canonical": "Claire.S (UPal)",
-          "views": 177
+          "views": 181
         },
         {
           "canonical": "Messages \u2013 Claire.S (UPal)",
           "views": 99
         },
         {
-          "canonical": "Groups \u2013 Activity \u2013 Jenna.K UPal",
-          "views": 96
-        },
-        {
           "canonical": "Friends \u2013 Claire.S (UPal)",
-          "views": 64
+          "views": 66
         },
         {
-          "canonical": "Jenna.K UPal",
-          "views": 54
-        }
-      ]
-    },
-    {
-      "cluster_id": 11,
-      "name": "things / things upopolis / upopolis",
-      "n_pages": 22,
-      "total_views": 1632,
-      "share_of_clean": 0.0167,
-      "top_terms": [
-        "things",
-        "things upopolis",
-        "upopolis",
-        "things disney",
-        "disney",
-        "media things"
-      ],
-      "top_pages": [
-        {
-          "canonical": "Home \u2013 All Things Upopolis",
-          "views": 1313
-        },
-        {
-          "canonical": "Members \u2013 All Things Upopolis",
-          "views": 95
-        },
-        {
-          "canonical": "Chat \u2013 All Things Upopolis",
-          "views": 51
-        },
-        {
-          "canonical": "Media \u2013 All Things Upopolis",
-          "views": 37
-        },
-        {
-          "canonical": "Home \u2013 All things Disney",
+          "canonical": "Groups \u2013 Claire.S (UPal)",
           "views": 25
         },
         {
-          "canonical": "All Things Upopolis",
-          "views": 21
+          "canonical": "Notifications \u2013 Claire.S (UPal)",
+          "views": 10
         }
       ]
     },
     {
-      "cluster_id": 2,
-      "name": "upop / krista upop / upop manager",
-      "n_pages": 81,
-      "total_views": 1051,
-      "share_of_clean": 0.0107,
+      "cluster_id": 8,
+      "name": "test / test test / groupe",
+      "n_pages": 42,
+      "total_views": 1512,
+      "share_of_clean": 0.0116,
       "top_terms": [
-        "upop",
-        "krista upop",
-        "upop manager",
-        "manager",
-        "krista",
-        "upop team"
+        "test",
+        "test test",
+        "groupe",
+        "media test",
+        "test groupe",
+        "activity test"
       ],
       "top_pages": [
         {
-          "canonical": "Groups \u2013 Activity \u2013 Krista Upop Manager",
-          "views": 271
+          "canonical": "Bone Age Test",
+          "views": 1337
         },
         {
-          "canonical": "Krista Upop Manager",
-          "views": 140
+          "canonical": "Blood Pressure Test",
+          "views": 62
         },
         {
-          "canonical": "Groups \u2013 Krista Upop Manager",
-          "views": 128
+          "canonical": "Tilt Table Test",
+          "views": 35
         },
         {
-          "canonical": "Groups \u2013 Activity \u2013 Kate UPOP TEAM",
-          "views": 42
+          "canonical": "Groups \u2013 Activity \u2013 Test Test",
+          "views": 8
         },
         {
-          "canonical": "Kate UPOP TEAM",
-          "views": 38
+          "canonical": "Forum \u2013 Test",
+          "views": 5
         },
         {
-          "canonical": "Vanessa.Upop",
-          "views": 32
+          "canonical": "Docs \u2013 Test Test",
+          "views": 4
         }
       ]
     },
     {
-      "cluster_id": 1,
-      "name": "jes / jes upop / upop coordinator",
-      "n_pages": 28,
-      "total_views": 926,
-      "share_of_clean": 0.0095,
+      "cluster_id": 6,
+      "name": "jes / jes upop / coordinator",
+      "n_pages": 29,
+      "total_views": 939,
+      "share_of_clean": 0.0072,
       "top_terms": [
         "jes",
         "jes upop",
-        "upop coordinator",
         "coordinator",
+        "upop coordinator",
         "upop",
         "activity jes"
       ],
@@ -283,15 +242,15 @@
         },
         {
           "canonical": "Jes Upop Coordinator .",
-          "views": 119
+          "views": 122
         },
         {
           "canonical": "Groups \u2013 Jes Upop Coordinator .",
-          "views": 62
+          "views": 63
         },
         {
           "canonical": "Activity \u2013 Jes Upop Coordinator .",
-          "views": 44
+          "views": 47
         },
         {
           "canonical": "Notifications \u2013 Jes Upop Coordinator .",
@@ -304,143 +263,65 @@
       ]
     },
     {
-      "cluster_id": 4,
-      "name": "friends / requests friends / requests",
-      "n_pages": 114,
-      "total_views": 832,
-      "share_of_clean": 0.0085,
+      "cluster_id": 9,
+      "name": "manager / upop manager / krista upop",
+      "n_pages": 30,
+      "total_views": 762,
+      "share_of_clean": 0.0059,
       "top_terms": [
-        "friends",
-        "requests friends",
-        "requests",
-        "friends activity",
-        "activity",
-        "friends sarah"
+        "manager",
+        "upop manager",
+        "krista upop",
+        "krista",
+        "upop",
+        "activity krista"
       ],
       "top_pages": [
         {
-          "canonical": "Friends \u2013 Mary-Grace.W",
-          "views": 481
+          "canonical": "Groups \u2013 Activity \u2013 Krista Upop Manager",
+          "views": 272
         },
         {
-          "canonical": "Requests \u2013 Friends \u2013 Mary-Grace.W",
-          "views": 38
+          "canonical": "Krista Upop Manager",
+          "views": 145
         },
         {
-          "canonical": "Friends \u2013 Lena.H",
-          "views": 29
+          "canonical": "Groups \u2013 Krista Upop Manager",
+          "views": 133
         },
         {
-          "canonical": "Friends \u2013 CharlLee.M",
-          "views": 13
+          "canonical": "Friends \u2013 Krista Upop Manager",
+          "views": 26
         },
         {
-          "canonical": "Friends \u2013 Activity \u2013 Priya Khilosiya",
-          "views": 11
+          "canonical": "Profile \u2013 Krista Upop Manager",
+          "views": 25
         },
         {
-          "canonical": "Friends \u2013 Alex.S",
-          "views": 10
+          "canonical": "Activity \u2013 Krista Upop Manager",
+          "views": 22
         }
       ]
     },
     {
-      "cluster_id": 7,
-      "name": "admin / alithya / admin alithya",
-      "n_pages": 60,
-      "total_views": 759,
-      "share_of_clean": 0.0077,
-      "top_terms": [
-        "admin",
-        "alithya",
-        "admin alithya",
-        "telusportal com",
-        "com",
-        "telusportal"
-      ],
-      "top_pages": [
-        {
-          "canonical": "admin-alithya",
-          "views": 277
-        },
-        {
-          "canonical": "Groups \u2013 Activity \u2013 admin-alithya",
-          "views": 110
-        },
-        {
-          "canonical": "admin@telusportal.com",
-          "views": 59
-        },
-        {
-          "canonical": "Media \u2013 admin-alithya",
-          "views": 58
-        },
-        {
-          "canonical": "Groups \u2013 Activity \u2013 admin@telusportal.com",
-          "views": 30
-        },
-        {
-          "canonical": "Media \u2013 admin@telusportal.com",
-          "views": 18
-        }
-      ]
-    },
-    {
-      "cluster_id": 5,
-      "name": "notifications / read notifications / read",
-      "n_pages": 78,
-      "total_views": 621,
-      "share_of_clean": 0.0063,
-      "top_terms": [
-        "notifications",
-        "read notifications",
-        "read",
-        "notifications sarah",
-        "upopolis",
-        "sarah"
-      ],
-      "top_pages": [
-        {
-          "canonical": "Notifications \u2013 Mary-Grace.W",
-          "views": 221
-        },
-        {
-          "canonical": "Notifications \u2013 CharlLee.M",
-          "views": 84
-        },
-        {
-          "canonical": "Notifications \u2013 Rebecca UMentor",
-          "views": 39
-        },
-        {
-          "canonical": "Notifications \u2013 Lena.H",
-          "views": 20
-        },
-        {
-          "canonical": "Notifications \u2013 Tija UPOPOLIS",
-          "views": 19
-        },
-        {
-          "canonical": "Notifications \u2013 Kajanan S.",
-          "views": 15
-        }
-      ]
-    },
-    {
-      "cluster_id": 0,
-      "name": "profile / change / profile photo",
-      "n_pages": 182,
-      "total_views": 614,
-      "share_of_clean": 0.0063,
+      "cluster_id": 12,
+      "name": "profile / edit profile / edit",
+      "n_pages": 136,
+      "total_views": 684,
+      "share_of_clean": 0.0053,
       "top_terms": [
         "profile",
-        "change",
+        "edit profile",
+        "edit",
         "profile photo",
         "change profile",
-        "photo",
-        "edit profile"
+        "photo"
       ],
       "top_pages": [
+        {
+          "canonical": "Profile",
+          "views": 132
+        },
         {
           "canonical": "Profile \u2013 Korin UPOPOLIS",
           "views": 48
@@ -454,98 +335,217 @@
           "views": 25
         },
         {
+          "canonical": "Edit \u2013 Profile \u2013 Tia Upop Intern",
+          "views": 23
+        },
+        {
           "canonical": "Edit \u2013 Profile \u2013 Carley UPOPOLIS",
           "views": 20
-        },
-        {
-          "canonical": "Profile \u2013 Mary-Grace.W",
-          "views": 18
-        },
-        {
-          "canonical": "Edit \u2013 Profile \u2013 Korin UPOPOLIS",
-          "views": 15
         }
       ]
     },
     {
-      "cluster_id": 8,
-      "name": "media / sarah / sarah upopolis",
-      "n_pages": 106,
-      "total_views": 508,
-      "share_of_clean": 0.0052,
+      "cluster_id": 3,
+      "name": "messages / compose / compose messages",
+      "n_pages": 60,
+      "total_views": 461,
+      "share_of_clean": 0.0035,
       "top_terms": [
-        "media",
-        "sarah",
-        "sarah upopolis",
-        "upopolis",
-        "groups sarah",
-        "messages sarah"
+        "messages",
+        "compose",
+        "compose messages",
+        "messages sarah",
+        "sent messages",
+        "sent"
       ],
       "top_pages": [
         {
-          "canonical": "Sarah.M",
-          "views": 77
+          "canonical": "Messages",
+          "views": 200
         },
         {
-          "canonical": "Scroll Smart: Setting Healthy Social Media Boundaries",
-          "views": 63
+          "canonical": "Messages \u2013 CharlLee.M",
+          "views": 44
         },
         {
-          "canonical": "Sarah.C",
-          "views": 42
+          "canonical": "Messages \u2013 Lena.H",
+          "views": 27
         },
         {
-          "canonical": "Sarah.Upopolis",
-          "views": 30
+          "canonical": "Messages \u2013 Jenna.K UPal",
+          "views": 25
         },
         {
-          "canonical": "Profile \u2013 Sarah.Upopolis",
+          "canonical": "Messages \u2013 Sarah.C",
+          "views": 13
+        },
+        {
+          "canonical": "Compose \u2013 Messages \u2013 Tia Upop Intern",
+          "views": 9
+        }
+      ]
+    },
+    {
+      "cluster_id": 1,
+      "name": "priya khilosiya / khilosiya / priya",
+      "n_pages": 22,
+      "total_views": 276,
+      "share_of_clean": 0.0021,
+      "top_terms": [
+        "priya khilosiya",
+        "khilosiya",
+        "priya",
+        "activity priya",
+        "activity",
+        "groups priya"
+      ],
+      "top_pages": [
+        {
+          "canonical": "Priya Khilosiya",
+          "views": 134
+        },
+        {
+          "canonical": "Groups \u2013 Activity \u2013 Priya Khilosiya",
+          "views": 56
+        },
+        {
+          "canonical": "Friends & Groups \u2013 Activity \u2013 Priya Khilosiya",
+          "views": 43
+        },
+        {
+          "canonical": "Friends \u2013 Activity \u2013 Priya Khilosiya",
+          "views": 11
+        },
+        {
+          "canonical": "Friends \u2013 Priya Khilosiya",
+          "views": 4
+        },
+        {
+          "canonical": "Groups \u2013 Priya Khilosiya",
+          "views": 4
+        }
+      ]
+    },
+    {
+      "cluster_id": 7,
+      "name": "tips / tips tricks / tricks",
+      "n_pages": 12,
+      "total_views": 269,
+      "share_of_clean": 0.0021,
+      "top_terms": [
+        "tips",
+        "tips tricks",
+        "tricks",
+        "upopolis tips",
+        "upopolis",
+        "media upopolis"
+      ],
+      "top_pages": [
+        {
+          "canonical": "Celebrating Child Life Month with our favourite tips and tricks",
+          "views": 122
+        },
+        {
+          "canonical": "Home \u2013 Upopolis Tips & Tricks",
+          "views": 73
+        },
+        {
+          "canonical": "Embracing the Now: Tips for Staying Present",
+          "views": 29
+        },
+        {
+          "canonical": "Forum \u2013 Upopolis Tips & Tricks",
+          "views": 12
+        },
+        {
+          "canonical": "Media \u2013 Upopolis Tips & Tricks",
+          "views": 12
+        },
+        {
+          "canonical": "Members \u2013 Upopolis Tips & Tricks",
+          "views": 11
+        }
+      ]
+    },
+    {
+      "cluster_id": 2,
+      "name": "image / cover image / change cover",
+      "n_pages": 30,
+      "total_views": 79,
+      "share_of_clean": 0.0006,
+      "top_terms": [
+        "image",
+        "cover image",
+        "change cover",
+        "cover",
+        "image profile",
+        "change"
+      ],
+      "top_pages": [
+        {
+          "canonical": "Change Cover Image \u2013 Profile \u2013 Lena.H",
           "views": 14
         },
         {
-          "canonical": "Groups \u2013 Sarah.M",
-          "views": 13
+          "canonical": "Change Cover Image \u2013 Profile \u2013 Krista Upop Manager",
+          "views": 7
+        },
+        {
+          "canonical": "Change Cover Image \u2013 Profile \u2013 TiaUpop Intern",
+          "views": 5
+        },
+        {
+          "canonical": "Change Cover Image \u2013 Profile \u2013 Vanessa.Upop",
+          "views": 5
+        },
+        {
+          "canonical": "Change Cover Image \u2013 About Me \u2013 Mary-Grace.W",
+          "views": 4
+        },
+        {
+          "canonical": "Change Cover Image \u2013 Profile \u2013 Ciana BCCH",
+          "views": 4
         }
       ]
     },
     {
-      "cluster_id": 9,
-      "name": "nikunj mistry / nikunj / mistry",
-      "n_pages": 28,
-      "total_views": 175,
-      "share_of_clean": 0.0018,
+      "cluster_id": 0,
+      "name": "\u00e9quipe ost\u00e9osarcome / osteosarcoma crew / ost\u00e9osarcome",
+      "n_pages": 10,
+      "total_views": 37,
+      "share_of_clean": 0.0003,
       "top_terms": [
-        "nikunj mistry",
-        "nikunj",
-        "mistry",
-        "activity nikunj",
-        "forums nikunj",
-        "groups nikunj"
+        "\u00e9quipe ost\u00e9osarcome",
+        "osteosarcoma crew",
+        "ost\u00e9osarcome",
+        "osteosarcoma",
+        "crew \u00e9quipe",
+        "\u00e9quipe"
       ],
       "top_pages": [
         {
-          "canonical": "Nikunj Mistry",
-          "views": 37
-        },
-        {
-          "canonical": "Groups \u2013 Activity \u2013 Nikunj Mistry",
-          "views": 36
-        },
-        {
-          "canonical": "Friends \u2013 Nikunj Mistry",
+          "canonical": "Home \u2013 Osteosarcoma Crew / L\u2019\u00c9quipe Ost\u00e9osarcome",
           "views": 16
         },
         {
-          "canonical": "Posts \u2013 Nikunj Mistry",
-          "views": 10
+          "canonical": "Manage \u2013 Osteosarcoma Crew / L\u2019\u00c9quipe Ost\u00e9osarcome",
+          "views": 6
         },
         {
-          "canonical": "Events \u2013 Nikunj Mistry",
-          "views": 8
+          "canonical": "Members \u2013 Osteosarcoma Crew / L\u2019\u00c9quipe Ost\u00e9osarcome",
+          "views": 3
         },
         {
-          "canonical": "Groups \u2013 Nikunj Mistry",
-          "views": 8
+          "canonical": "Request Membership \u2013 Osteosarcoma Crew / L\u2019\u00c9quipe Ost\u00e9osarcome",
+          "views": 3
+        },
+        {
+          "canonical": "Manage \u2013 Ortho Crew / L\u2019\u00c9quipe Orthop\u00e9die",
+          "views": 2
+        },
+        {
+          "canonical": "Media \u2013 Osteosarcoma Crew / L\u2019\u00c9quipe Ost\u00e9osarcome",
+          "views": 2
         }
       ]
     }

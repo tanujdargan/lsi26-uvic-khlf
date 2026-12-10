@@ -1,4 +1,4 @@
-"""Upopolis ML models trained on the real 1,048-day GA4 dataset.
+"""Upopolis ML models trained on the real GA4 dataset (1,288 days as of the 2026-12-09 export).
 
 Contents:
     features.py  — build daily feature matrix from the parsed CSV

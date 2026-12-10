@@ -3,92 +3,92 @@
   "eval_window_days": 180,
   "test_horizon": 30,
   "step": 7,
-  "eval_start": "2025-09-16",
-  "eval_end": "2026-04-13",
+  "eval_start": "2026-05-13",
+  "eval_end": "2026-12-08",
   "per_model_per_horizon": [
     {
       "model": "persistence",
       "horizon": "1d",
       "n_observations": 26,
-      "mae": 37.5,
-      "rmse": 58.4
+      "mae": 24.46,
+      "rmse": 32.31
     },
     {
       "model": "persistence",
       "horizon": "1-7d",
       "n_observations": 182,
-      "mae": 41.77,
-      "rmse": 63.92
+      "mae": 39.16,
+      "rmse": 153.39
     },
     {
       "model": "persistence",
       "horizon": "8-14d",
       "n_observations": 182,
-      "mae": 41.67,
-      "rmse": 63.91
+      "mae": 39.1,
+      "rmse": 153.39
     },
     {
       "model": "persistence",
       "horizon": "15-30d",
       "n_observations": 416,
-      "mae": 43.42,
-      "rmse": 66.54
+      "mae": 39.72,
+      "rmse": 153.3
     },
     {
       "model": "ridge",
       "horizon": "1d",
       "n_observations": 26,
-      "mae": 35.37,
-      "rmse": 50.12
+      "mae": 26.11,
+      "rmse": 33.28
     },
     {
       "model": "ridge",
       "horizon": "1-7d",
       "n_observations": 182,
-      "mae": 36.1,
-      "rmse": 54.45
+      "mae": 39.05,
+      "rmse": 135.91
     },
     {
       "model": "ridge",
       "horizon": "8-14d",
       "n_observations": 182,
-      "mae": 37.62,
-      "rmse": 55.46
+      "mae": 39.37,
+      "rmse": 135.93
     },
     {
       "model": "ridge",
       "horizon": "15-30d",
       "n_observations": 416,
-      "mae": 40.47,
-      "rmse": 58.63
+      "mae": 40.37,
+      "rmse": 138.48
     },
     {
       "model": "holt_winters",
       "horizon": "1d",
       "n_observations": 26,
-      "mae": 27.77,
-      "rmse": 40.86
+      "mae": 36.69,
+      "rmse": 74.67
     },
     {
       "model": "holt_winters",
       "horizon": "1-7d",
       "n_observations": 182,
-      "mae": 35.73,
-      "rmse": 53.65
+      "mae": 57.53,
+      "rmse": 165.08
     },
     {
       "model": "holt_winters",
       "horizon": "8-14d",
       "n_observations": 182,
-      "mae": 38.76,
-      "rmse": 58.42
+      "mae": 61.63,
+      "rmse": 164.45
     },
     {
       "model": "holt_winters",
       "horizon": "15-30d",
       "n_observations": 416,
-      "mae": 46.48,
-      "rmse": 63.99
+      "mae": 62.67,
+      "rmse": 156.41
     }
   ]
 }

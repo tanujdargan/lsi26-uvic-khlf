@@ -1,121 +1,121 @@
 channel,date,predicted_new_users
-Direct,2026-04-14,25.06
-Direct,2026-04-15,34.55
-Direct,2026-04-16,26.79
-Direct,2026-04-17,22.26
-Direct,2026-04-18,16.98
-Direct,2026-04-19,14.09
-Direct,2026-04-20,28.3
-Direct,2026-04-21,25.19
-Direct,2026-04-22,34.68
-Direct,2026-04-23,26.91
-Direct,2026-04-24,22.38
-Direct,2026-04-25,17.11
-Direct,2026-04-26,14.22
-Direct,2026-04-27,28.43
-Direct,2026-04-28,25.31
-Direct,2026-04-29,34.8
-Direct,2026-04-30,27.04
-Direct,2026-05-01,22.51
-Direct,2026-05-02,17.24
-Direct,2026-05-03,14.34
-Direct,2026-05-04,28.56
-Direct,2026-05-05,25.44
-Direct,2026-05-06,34.93
-Direct,2026-05-07,27.16
-Direct,2026-05-08,22.64
-Direct,2026-05-09,17.36
-Direct,2026-05-10,14.47
-Direct,2026-05-11,28.68
-Direct,2026-05-12,25.57
-Direct,2026-05-13,35.06
-Organic Search,2026-04-14,17.89
-Organic Search,2026-04-15,24.67
-Organic Search,2026-04-16,19.13
-Organic Search,2026-04-17,15.9
-Organic Search,2026-04-18,12.13
-Organic Search,2026-04-19,10.07
-Organic Search,2026-04-20,20.21
-Organic Search,2026-04-21,17.99
-Organic Search,2026-04-22,24.76
-Organic Search,2026-04-23,19.22
-Organic Search,2026-04-24,15.99
-Organic Search,2026-04-25,12.23
-Organic Search,2026-04-26,10.17
-Organic Search,2026-04-27,20.31
-Organic Search,2026-04-28,18.09
-Organic Search,2026-04-29,24.86
-Organic Search,2026-04-30,19.32
-Organic Search,2026-05-01,16.09
-Organic Search,2026-05-02,12.33
-Organic Search,2026-05-03,10.26
-Organic Search,2026-05-04,20.41
-Organic Search,2026-05-05,18.18
-Organic Search,2026-05-06,24.96
-Organic Search,2026-05-07,19.42
-Organic Search,2026-05-08,16.19
-Organic Search,2026-05-09,12.42
-Organic Search,2026-05-10,10.36
-Organic Search,2026-05-11,20.5
-Organic Search,2026-05-12,18.28
-Organic Search,2026-05-13,25.05
-Organic Social,2026-04-14,1.16
-Organic Social,2026-04-15,1.59
-Organic Social,2026-04-16,1.24
-Organic Social,2026-04-17,1.04
-Organic Social,2026-04-18,0.85
-Organic Social,2026-04-19,0.72
-Organic Social,2026-04-20,1.33
-Organic Social,2026-04-21,1.19
-Organic Social,2026-04-22,1.62
-Organic Social,2026-04-23,1.27
-Organic Social,2026-04-24,1.07
-Organic Social,2026-04-25,0.88
-Organic Social,2026-04-26,0.75
-Organic Social,2026-04-27,1.36
-Organic Social,2026-04-28,1.22
-Organic Social,2026-04-29,1.65
-Organic Social,2026-04-30,1.3
-Organic Social,2026-05-01,1.1
-Organic Social,2026-05-02,0.91
-Organic Social,2026-05-03,0.78
-Organic Social,2026-05-04,1.39
-Organic Social,2026-05-05,1.25
-Organic Social,2026-05-06,1.68
-Organic Social,2026-05-07,1.33
-Organic Social,2026-05-08,1.13
-Organic Social,2026-05-09,0.94
-Organic Social,2026-05-10,0.81
-Organic Social,2026-05-11,1.42
-Organic Social,2026-05-12,1.28
-Organic Social,2026-05-13,1.71
-Referral,2026-04-14,0.76
-Referral,2026-04-15,1.04
-Referral,2026-04-16,0.8
-Referral,2026-04-17,0.68
-Referral,2026-04-18,0.58
-Referral,2026-04-19,0.5
-Referral,2026-04-20,0.86
-Referral,2026-04-21,0.77
-Referral,2026-04-22,1.05
-Referral,2026-04-23,0.81
-Referral,2026-04-24,0.69
-Referral,2026-04-25,0.59
-Referral,2026-04-26,0.51
-Referral,2026-04-27,0.87
-Referral,2026-04-28,0.78
-Referral,2026-04-29,1.06
-Referral,2026-04-30,0.82
-Referral,2026-05-01,0.7
-Referral,2026-05-02,0.6
-Referral,2026-05-03,0.52
-Referral,2026-05-04,0.88
-Referral,2026-05-05,0.79
-Referral,2026-05-06,1.07
-Referral,2026-05-07,0.83
-Referral,2026-05-08,0.71
-Referral,2026-05-09,0.61
-Referral,2026-05-10,0.53
-Referral,2026-05-11,0.89
-Referral,2026-05-12,0.8
-Referral,2026-05-13,1.08
+Direct,2026-12-10,71.85
+Direct,2026-12-11,72.23
+Direct,2026-12-12,55.05
+Direct,2026-12-13,53.0
+Direct,2026-12-14,64.97
+Direct,2026-12-15,64.94
+Direct,2026-12-16,68.76
+Direct,2026-12-17,73.57
+Direct,2026-12-18,73.95
+Direct,2026-12-19,56.77
+Direct,2026-12-20,54.71
+Direct,2026-12-21,66.69
+Direct,2026-12-22,66.66
+Direct,2026-12-23,70.47
+Direct,2026-12-24,75.29
+Direct,2026-12-25,75.66
+Direct,2026-12-26,58.48
+Direct,2026-12-27,56.43
+Direct,2026-12-28,68.41
+Direct,2026-12-29,68.38
+Direct,2026-12-30,72.19
+Direct,2026-12-31,77.0
+Direct,2027-01-01,77.38
+Direct,2027-01-02,60.2
+Direct,2027-01-03,58.15
+Direct,2027-01-04,70.13
+Direct,2027-01-05,70.1
+Direct,2027-01-06,73.91
+Direct,2027-01-07,78.72
+Direct,2027-01-08,79.1
+Organic Search,2026-12-10,31.84
+Organic Search,2026-12-11,32.01
+Organic Search,2026-12-12,24.4
+Organic Search,2026-12-13,23.49
+Organic Search,2026-12-14,28.8
+Organic Search,2026-12-15,28.79
+Organic Search,2026-12-16,30.48
+Organic Search,2026-12-17,32.61
+Organic Search,2026-12-18,32.78
+Organic Search,2026-12-19,25.17
+Organic Search,2026-12-20,24.26
+Organic Search,2026-12-21,29.57
+Organic Search,2026-12-22,29.56
+Organic Search,2026-12-23,31.25
+Organic Search,2026-12-24,33.38
+Organic Search,2026-12-25,33.55
+Organic Search,2026-12-26,25.94
+Organic Search,2026-12-27,25.04
+Organic Search,2026-12-28,30.34
+Organic Search,2026-12-29,30.33
+Organic Search,2026-12-30,32.03
+Organic Search,2026-12-31,34.15
+Organic Search,2027-01-01,34.32
+Organic Search,2027-01-02,26.72
+Organic Search,2027-01-03,25.81
+Organic Search,2027-01-04,31.12
+Organic Search,2027-01-05,31.11
+Organic Search,2027-01-06,32.8
+Organic Search,2027-01-07,34.93
+Organic Search,2027-01-08,35.1
+Organic Social,2026-12-10,1.82
+Organic Social,2026-12-11,1.86
+Organic Social,2026-12-12,1.5
+Organic Social,2026-12-13,1.45
+Organic Social,2026-12-14,1.69
+Organic Social,2026-12-15,1.68
+Organic Social,2026-12-16,1.76
+Organic Social,2026-12-17,1.84
+Organic Social,2026-12-18,1.88
+Organic Social,2026-12-19,1.52
+Organic Social,2026-12-20,1.46
+Organic Social,2026-12-21,1.7
+Organic Social,2026-12-22,1.69
+Organic Social,2026-12-23,1.78
+Organic Social,2026-12-24,1.86
+Organic Social,2026-12-25,1.89
+Organic Social,2026-12-26,1.54
+Organic Social,2026-12-27,1.48
+Organic Social,2026-12-28,1.72
+Organic Social,2026-12-29,1.71
+Organic Social,2026-12-30,1.79
+Organic Social,2026-12-31,1.88
+Organic Social,2027-01-01,1.91
+Organic Social,2027-01-02,1.55
+Organic Social,2027-01-03,1.5
+Organic Social,2027-01-04,1.74
+Organic Social,2027-01-05,1.73
+Organic Social,2027-01-06,1.81
+Organic Social,2027-01-07,1.89
+Organic Social,2027-01-08,1.93
+Referral,2026-12-10,1.23
+Referral,2026-12-11,1.25
+Referral,2026-12-12,1.09
+Referral,2026-12-13,1.07
+Referral,2026-12-14,1.17
+Referral,2026-12-15,1.17
+Referral,2026-12-16,1.2
+Referral,2026-12-17,1.23
+Referral,2026-12-18,1.26
+Referral,2026-12-19,1.09
+Referral,2026-12-20,1.07
+Referral,2026-12-21,1.17
+Referral,2026-12-22,1.17
+Referral,2026-12-23,1.2
+Referral,2026-12-24,1.24
+Referral,2026-12-25,1.26
+Referral,2026-12-26,1.1
+Referral,2026-12-27,1.07
+Referral,2026-12-28,1.18
+Referral,2026-12-29,1.18
+Referral,2026-12-30,1.21
+Referral,2026-12-31,1.24
+Referral,2027-01-01,1.27
+Referral,2027-01-02,1.1
+Referral,2027-01-03,1.08
+Referral,2027-01-04,1.18
+Referral,2027-01-05,1.18
+Referral,2027-01-06,1.21
+Referral,2027-01-07,1.24
+Referral,2027-01-08,1.27

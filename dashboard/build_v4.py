@@ -487,7 +487,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
   <p class="lede">Grant-reviewer-friendly translation of the metrics.</p>
   <div class="kpi-strip" style="margin-bottom: 0;">
     <div class="kpi terra">
-      <div class="kpi-label">Lifetime children served</div>
+      <div class="kpi-label">Lifetime new users (bot-aware)</div>
       <div class="kpi-val">__GRANT_USERS__</div>
       <div class="kpi-sub">unique users</div>
     </div>
@@ -843,7 +843,7 @@ def main() -> None:
     if DATA["grant_summary"]:
         g = DATA["grant_summary"]
         h = g["headline_metrics"]
-        html = html.replace("__GRANT_USERS__", f"{h['children_and_families_served_unique_users']:,}")
+        html = html.replace("__GRANT_USERS__", f"{h['new_users_bot_aware']:,}")
         html = html.replace("__GRANT_SESSIONS__", f"{h['sessions_delivered']:,}")
         html = html.replace("__GRANT_PAGES__", f"{h['page_views_delivered']:,}")
         html = html.replace("__GRANT_COUNTRIES__", f"{h['countries_reached']}")
