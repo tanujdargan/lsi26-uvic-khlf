@@ -16,21 +16,30 @@ outputs for day-to-day decisions.
 
 ---
 
+> **Data update (2026-12-09, local test).** The canonical input is now the
+> June 1, 2023 to December 9, 2026 GA4 export (1,288 days; models use 1,287 complete days). The headline table below is refreshed from the regenerated `ml/artifacts/`. The detailed sections after it still describe the April 13, 2026 run and have not been rewritten.
+> **Traffic warning.** GA4's country report shows the October 2025 "surge" was
+> 59% China, and April–December 2026 traffic was 72% Singapore plus China, with
+> engagement rates under 1% (Canada: 51–57%). The August 20–21, 2026 spike was
+> 97% Singapore. Treat surge-era growth as mostly automated traffic, not reach.
+> The ML models are trained on raw, unfiltered DAU. See `README.md` for the
+> bot-aware and conservative baselines.
+
 ## The numbers that matter, in one place
 
 | Thing | Value |
 |---|---|
-| Days of history we trained on | **1,048 days** (Jun 1 2023 → Apr 13 2026) |
-| Total unique new users in that history | **36,998** |
-| Highest single-day active users | **352** (Feb 11 2026) |
-| Average daily active users overall | **40** |
-| Average daily active users in the last 30 days | **60** |
-| Best forecasting model on the last 30 days | **Persistence** (yesterday = today), MAE 19.9 |
-| Average error of the chosen forecast model | **±20 users per day** |
-| Days flagged as unusual by the anomaly model | **31 of 1,048** (3%) |
+| Days of history we trained on | **1,287 days** (Jun 1 2023 → Dec 8 2026; the partial export day is dropped) |
+| Total new users in that history | **57,426** raw; **31,399** bot-aware (GA4 counts devices, not people) |
+| Highest single-day active users | **1,680** (Aug 21 2026, likely bot spike; previous peak 352 on Feb 11 2026) |
+| Average daily active users overall | **49** |
+| Average daily active users in the last 30 days | **68** (raw) |
+| Best forecasting model on the last 30 days | **Gradient boosting**, MAE 21.3 |
+| Average error of the chosen forecast model | **±21 users per day** |
+| Days flagged as unusual by the anomaly model | **38 of 1,287** (3%) |
 | Number of distinct content topics found | **13 clusters** |
-| Cohort retention plateau (long-term return rate) | **~0.4%** |
-| Forecast for the next 90 days (mean DAU) | **~55 per day** |
+| Cohort retention plateau (long-term return rate) | **~0.14%** (Oct 25 to Dec 5 2026 cohorts) |
+| Forecast for the next 90 days (mean DAU) | **~75 per day** (Holt-Winters, Dec 9 2026 → Mar 8 2027; raw, includes automated traffic) |
 
 ---
 

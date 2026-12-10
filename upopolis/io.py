@@ -39,6 +39,8 @@ HEADER_MAP: dict[str, str] = {
     "Nth day,Active users": "active_users_daily",
     "Nth day,New users": "new_users_daily",
     "Nth day,Average engagement time per active user": "engagement_time_daily",
+    # GA4 renamed this metric in exports after 2026-04 (seen in the 2026-12-09 snapshot).
+    "Nth day,Average online active user engagement time": "engagement_time_daily",
     "Nth day,Total revenue": "revenue_daily",
     "First user primary channel group (Default channel group),New users": "new_users_by_channel",
     "First user primary channel group (Default Channel Group),New users": "new_users_by_channel",
@@ -55,6 +57,11 @@ HEADER_MAP: dict[str, str] = {
     "First user primary channel group (Default Channel Group),Average 120d value": "channel_ltv",
     "Item name,Items purchased": "items_purchased",
     "Platform,Key events": "platform_events",
+}
+
+# Renamed GA4 columns -> the canonical name the rest of the repo hard-codes.
+COLUMN_ALIASES: dict[str, str] = {
+    "Average online active user engagement time": "Average engagement time per active user",
 }
 
 START_DATE_RE = re.compile(r"Start date:\s*(\d{8})")
@@ -234,6 +241,7 @@ def parse_ga4_export(path: str | Path | None = None) -> GA4ExportBundle:
             bundle.unknown.append({"header": header, "comments": comments})
             continue
         name = HEADER_MAP.get(header)
+        df = df.rename(columns=COLUMN_ALIASES)
         if name is None:
             bundle.unknown.append(
                 {"header": header, "columns": list(df.columns), "rows": len(df)}
@@ -248,8 +256,21 @@ def parse_ga4_export(path: str | Path | None = None) -> GA4ExportBundle:
             reference = section_start or bundle.window_start
             if reference is not None:
                 df = _parse_cohort_dates(df, reference.year)
+            # Newer exports ship one fewer value per row than the header has
+            # Week columns; treat the missing trailing week as "not available".
+            weeks = [c for c in df.columns if c.startswith("Week ")]
+            df[weeks] = df[weeks].fillna(-1).astype(int)
 
         setattr(bundle, name, df)
+
+    # Newer exports dropped the "Country,Active users" top-countries section;
+    # derive it from the full country table (same codes, top 7 like before).
+    if bundle.users_by_country_top is None and bundle.users_by_country is not None:
+        bundle.users_by_country_top = (
+            bundle.users_by_country.rename(columns={"Country ID": "Country"})
+            .nlargest(7, "Active users")
+            .reset_index(drop=True)
+        )
 
     # Finalize window_end from Nth-day sections if missing
     if bundle.window_end is None and bundle.active_users_daily is not None:

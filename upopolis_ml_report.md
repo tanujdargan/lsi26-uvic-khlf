@@ -1,5 +1,14 @@
 # Upopolis ML for Social Impact — Full Analysis Report
 
+> **Data update (2026-12-09, local test).** The canonical input is now the
+> June 1, 2023 to December 9, 2026 GA4 export (1,288 days). This report describes an April 2026 snapshot and has not been rewritten; current numbers are in `README.md` and the regenerated `analysis/` and `ml/artifacts/` outputs.
+> **Traffic warning.** GA4's country report shows the October 2025 "surge" was
+> 59% China, and April–December 2026 traffic was 72% Singapore plus China, with
+> engagement rates under 1% (Canada: 51–57%). The August 20–21, 2026 spike was
+> 97% Singapore. Treat surge-era growth as mostly automated traffic, not reach.
+> The ML models are trained on raw, unfiltered DAU. See `README.md` for the
+> bot-aware and conservative baselines.
+
 **Platform:** Upopolis (GA4 Property)
 **Data range:** June 15, 2023 – April 10, 2026 (1,031 days)
 **Prepared:** April 10, 2026

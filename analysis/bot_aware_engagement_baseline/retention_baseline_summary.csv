@@ -1,2 +1,2 @@
 cohorts_reported,cohorts_with_week1_data,avg_week1_retention,cohorts_with_week2_data,avg_week2_retention,filter_applied
-6,5,0.0065,4,0.0052,none - cohort granularity prevents day-level filtering
+6,5,0.0028,4,0.0028,none - cohort granularity prevents day-level filtering

@@ -40,7 +40,6 @@ from upopolis.dashboard_quality import (
     BOT_THRESHOLDS,
     FLAG_DESCRIPTIONS,
     LABEL_DESCRIPTIONS,
-    SCORE_THRESHOLDS,
     SUSPICIOUS_TITLE_PATTERNS,
 )
 from upopolis.dashboard_ui import (
@@ -110,22 +109,22 @@ with tabs[0]:
         "Headline GA4 numbers can be inflated by bot crawls, automated link "
         "checks, and spike events with no engagement. A single noisy month can "
         "make a year look healthier than it is. The audit answers two questions:\n\n"
-        "1. **Which days look statistically anomalous** under five transparent rules?\n"
+        "1. **Which days look statistically anomalous** under a few transparent rules?\n"
         "2. **Where else does the noise show up** — countries, pages, events, ARIMA residuals?"
     )
 
-    section_header("Five suspicion flags", "Each fires independently per day.")
+    section_header("Suspicion flags", "Each fires independently per day.")
     for flag, desc in FLAG_DESCRIPTIONS.items():
         st.markdown(f"- **`{flag}`** — {desc}")
 
     st.markdown(" ")
     section_header("Composite score and labels")
     st.markdown(
-        f"The **bot-suspicion score** is the *mean* of the five flags, "
-        f"so it ranges from 0.0 to 1.0 in steps of 0.2. Classification:\n\n"
-        f"- `likely_human_or_normal` — score < {SCORE_THRESHOLDS['uncertain']:.1f}\n"
-        f"- `uncertain` — {SCORE_THRESHOLDS['uncertain']:.1f} ≤ score < {SCORE_THRESHOLDS['bot_suspicious']:.1f}\n"
-        f"- `bot_suspicious` — score ≥ {SCORE_THRESHOLDS['bot_suspicious']:.1f}\n"
+        "A day is labelled by combining two independent kinds of evidence:\n\n"
+        "- `bot_suspicious` — new-user share above the calibrated threshold "
+        "**and** unusual volume (rolling spike or above the pre-surge ceiling)\n"
+        "- `uncertain` — only one of the two\n"
+        "- `likely_human_or_normal` — neither\n"
         f"- `tracking_warmup_period` — first {BOT_THRESHOLDS['tracking_warmup_days']} days, "
         "excluded from flagging because GA4 signal had not yet stabilized."
     )
@@ -164,7 +163,8 @@ with tabs[2]:
             "Date", "active_users", "new_users", "engagement_seconds",
             "bot_suspicion_score", "traffic_quality_label",
             "flag_high_new_user_share", "flag_zero_or_low_engagement",
-            "flag_traffic_spike", "flag_low_returning_activity",
+            "flag_traffic_spike", "flag_volume_above_reference",
+        "flag_low_returning_activity",
             "flag_weekend_anomaly", "arima_anomaly",
         ] if c in susp_f.columns]
         top = (susp_f.sort_values(["bot_suspicion_score", "active_users"],
@@ -295,7 +295,8 @@ with tabs[7]:
                    "Days that fire each individual flag, in the current window.")
     flag_cols = [c for c in [
         "flag_high_new_user_share", "flag_zero_or_low_engagement",
-        "flag_traffic_spike", "flag_low_returning_activity",
+        "flag_traffic_spike", "flag_volume_above_reference",
+        "flag_low_returning_activity",
         "flag_weekend_anomaly",
     ] if c in quality_f.columns]
     if flag_cols:

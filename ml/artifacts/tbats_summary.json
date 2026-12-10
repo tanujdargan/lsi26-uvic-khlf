@@ -2,13 +2,13 @@
   "model": "TBATS (seasonal_periods=[7], damped trend, ARMA errors)",
   "n_train": 335,
   "n_test": 30,
-  "test_mae": 48.846,
-  "test_rmse": 51.941,
+  "test_mae": 40.075,
+  "test_rmse": 45.225,
   "forward_90d": {
-    "day_1": 50.26,
-    "day_30": 81.7,
-    "day_90": 44.77,
-    "mean": 62.68,
-    "total_users": 5641
+    "day_1": 108.53,
+    "day_30": 114.79,
+    "day_90": 95.85,
+    "mean": 95.36,
+    "total_users": 8582
   }
 }

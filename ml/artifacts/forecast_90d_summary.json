@@ -1,21 +1,21 @@
 {
-  "forecast_start": "2026-04-14",
-  "forecast_end": "2026-07-12",
+  "forecast_start": "2026-12-09",
+  "forecast_end": "2027-03-08",
   "days": 90,
-  "history_last_day": "2026-04-13",
-  "history_last_dau": 16,
+  "history_last_day": "2026-12-08",
+  "history_last_dau": 114,
   "ridge": {
-    "day_1": 24.9,
-    "day_30": 12.0,
-    "day_90": 1.2,
-    "mean": 8.3,
-    "total_users": 751
+    "day_1": 91.8,
+    "day_30": 53.6,
+    "day_90": 64.5,
+    "mean": 51.9,
+    "total_users": 4674
   },
   "holt_winters": {
-    "day_1": 52.7,
-    "day_30": 70.5,
-    "day_90": 42.7,
-    "mean": 54.5,
-    "total_users": 4906
+    "day_1": 86.7,
+    "day_30": 92.7,
+    "day_90": 80.6,
+    "mean": 74.8,
+    "total_users": 6733
   }
 }

@@ -50,10 +50,36 @@ data/full_data.csv
 Current snapshot:
 
 ```text
-June 1, 2023 to April 13, 2026
-1,048 days of GA4 history
-16 parsed GA4 report sections
+June 1, 2023 to December 9, 2026
+1,288 days of GA4 history
+15 GA4 report sections (16 parsed sections; see note below)
 ```
+
+The previous snapshot (June 1, 2023 to April 13, 2026, 1,048 days) is kept as
+`data/full_data_20260413.csv`. The December 2026 export differs slightly: GA4
+renamed the engagement-time column, dropped the separate "top countries"
+section, and ships one fewer value per retention-cohort row. `upopolis/io.py`
+normalizes all three, so both files parse into the same 16 sections.
+
+**Traffic-quality warning.** GA4's own country report (checked in the GA4 UI
+on 2026-12-09; the export does not contain it day by day) shows that most
+traffic since October 2025 comes from two countries with almost no engaged
+sessions:
+
+| Period | China | Singapore | Engagement rate (CN / SG) | Canada engagement rate |
+|---|---:|---:|---:|---:|
+| Jan 2024 – Sep 2025 | not in top 7 | not in top 7 | – | 56% |
+| Oct 2025 – Apr 13, 2026 | 59% of users | 12% | 0.24% / 0.9% | 57% |
+| Apr 14 – Dec 8, 2026 | 35% | 37% | 0.24% / 0.08% | 52% |
+
+The August 20–21, 2026 spike (2,877 users) was 97% Singapore and 98% "Direct".
+The October 2025 "surge" is therefore mostly automated traffic, not growth.
+The daily bot filter cannot remove a steady drip of this traffic, so for
+**levels** (average DAU) prefer the conservative baseline, and for **totals**
+the bot-aware baseline (31,399 new users) is close to raw minus China and
+Singapore (about 29,800). Country, channel, page and event tables are
+whole-window totals and still include this traffic. The fix is a daily
+Date × Country export (or BigQuery) so CN/SG traffic can be subtracted per day.
 
 The export is a stack of smaller GA4 reports, including daily active users,
 new users, engagement time, traffic channels, countries, retention cohorts,
@@ -116,11 +142,11 @@ retention cohorts.
 Key raw numbers:
 
 ```text
-Active user-days:          41,913
-Average daily active users: 39.99
-Peak DAU:                    352 on February 11, 2026
-Total new users:          36,998
-Returning activity share:  11.8%
+Active user-days:          63,623
+Average daily active users: 49.40
+Peak DAU:                  1,680 on August 21, 2026
+Total new users:          57,570
+Returning activity share:   9.5%
 ```
 
 The raw EDA is useful, but it is not the final interpretation because several
@@ -149,18 +175,35 @@ GA4 signals.
 Current audit summary:
 
 ```text
-Total days analyzed:       1,048
+Total days analyzed:       1,288
 Tracking warm-up days:        90
-Bot-suspicious days:         278
-Uncertain days:              178
-ARIMA anomaly days:           43
-Review-country share:       40.5%
-Suspicious page-title share:  6.2%
+Bot-suspicious days:         200
+Uncertain days:              212
+ARIMA anomaly days:           64
+Review-country share:       54.0%
+Suspicious page-title share:  6.8%
 Passive/basic event share:   99.8%
 ```
 
 The first nonzero traffic day is June 15, 2023. The first 90 days after that
 are treated as a tracking warm-up period, not as bot traffic.
+
+How a day is labelled (changed 2026-12-09):
+
+- Thresholds are calibrated on a pre-surge reference period (after warm-up,
+  up to 2025-09-30) instead of being fixed guesses: new-user share above that
+  period's 95th percentile (0.938), and a volume ceiling of 57.1 DAU.
+- `bot_suspicious` needs two independent kinds of evidence on the same day:
+  a very high new-user share **and** unusual volume (rolling spike or above
+  the reference ceiling). One of the two alone gives `uncertain`.
+- The low-engagement flag is switched off. GA4 calculates engagement *time*
+  from the `user_engagement` event, which Upopolis never sends, so it is ~0 on
+  every day. (Engaged *sessions* are measured, and in the GA4 UI they are the
+  clearest bot signal; they are not in this export.)
+- The previous rule averaged five flags, but one fired every day and two
+  duplicated each other, so it reduced to "new-user share above 90%". That
+  labelled 278 days before April 13, 2026 as bot-suspicious; the new rule
+  labels 96 of those days. Numbers from earlier reports are superseded.
 
 ### 3. Bot-Aware Engagement Baseline
 
@@ -184,24 +227,28 @@ Compares three versions of the same engagement baseline:
 |---|---|
 | Raw baseline | Every day in GA4 |
 | Bot-aware baseline | Excludes days labelled `bot_suspicious` |
-| Conservative baseline | Keeps only the cleanest days |
+| Conservative baseline | Keeps only the cleanest days (786 days, average DAU 27.11) |
 
 Headline comparison:
 
 | Metric | Raw GA4 | Bot-aware |
 |---|---:|---:|
-| Days included | 1,048 | 770 |
-| Active user-days | 41,913 | 21,115 |
-| Average daily active users | 39.99 | 27.42 |
-| Median daily active users | 29.0 | 26.5 |
-| Peak DAU | 352 | 83 |
-| Total new users | 36,998 | 17,208 |
-| Returning activity share | 11.8% | 18.5% |
+| Days included | 1,288 | 1,088 |
+| Active user-days | 63,623 | 36,619 |
+| Average daily active users | 49.40 | 33.66 |
+| Median daily active users | 32.0 | 29.0 |
+| Peak DAU | 1,680 | 156 |
+| Total new users | 57,570 | 31,399 |
+| Returning activity share | 9.5% | 14.3% |
 
 Interpretation:
 
 Raw GA4 makes the platform look larger and more new-user-heavy. The bot-aware
-baseline is smaller but more defensible for stakeholder reporting.
+baseline is the better estimate of **totals**, but its averages still include
+low-volume automated traffic: after April 14, 2026 its non-excluded days
+average about 60 DAU, while GA4 shows only about 24 users a day from outside
+China and Singapore. Quote **levels** from the conservative baseline (27 DAU),
+which matches the pre-surge level of about 25.
 
 ### 4. Final Bot-Aware EDA
 
@@ -271,27 +318,27 @@ analysis/aggregate_user_journey/ideal_journey_flags.png
 Current aggregate journey findings:
 
 ```text
-Canonical pages mapped:       2,240
-Canonical page views:       104,743
+Canonical pages mapped:       2,424
+Canonical page views:       141,261
 Embedding method:              UMAP
-Mission-aligned view share:   16.1%
-Admin/noise view share:       19.2%
+Mission-aligned view share:   16.4%
+Admin/noise view share:       17.2%
 ```
 
 Top journey-stage shares:
 
 | Stage | View share |
 |---|---:|
-| Entry / Orientation | 31.8% |
-| Admin / Noise | 19.2% |
-| Unclassified | 13.0% |
-| Browse / Directory | 8.9% |
-| Program / Event | 7.7% |
-| Professional / Caregiver | 5.8% |
-| Account / Login | 5.3% |
-| Medical Information | 4.9% |
-| Coping / Emotional Support | 1.8% |
-| Peer / Community Support | 1.7% |
+| Entry / Orientation | 28.4% |
+| Admin / Noise | 17.2% |
+| Browse / Directory | 13.4% |
+| Unclassified | 13.3% |
+| Program / Event | 8.1% |
+| Account / Login | 6.0% |
+| Professional / Caregiver | 5.2% |
+| Medical Information | 4.2% |
+| Coping / Emotional Support | 2.0% |
+| Peer / Community Support | 2.0% |
 
 Plain-English interpretation:
 

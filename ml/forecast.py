@@ -1,4 +1,4 @@
-"""Train and evaluate DAU forecasting models on the real 1,048-day data.
+"""Train and evaluate DAU forecasting models on the real daily GA4 data.
 
 Models:
     1. SeasonalNaive       — predict day = mean of same weekday in last 4 weeks

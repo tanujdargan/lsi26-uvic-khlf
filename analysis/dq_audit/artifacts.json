@@ -1,95 +1,91 @@
 {
   "summary": {
-    "window_start": "2026-03-15",
-    "window_end": "2026-04-11",
-    "window_days": 28,
-    "active_users_total": 1738,
-    "active_users_avg": 62.07,
-    "new_users_total": 1565,
-    "new_users_ratio": 0.9005,
-    "sessions_total": 2073,
-    "pages_total_views": 3803,
-    "unique_page_titles": 441,
-    "countries_seen": 51,
+    "window_start": "2023-06-01",
+    "window_end": "2026-12-09",
+    "window_days": 1288,
+    "active_users_total": 63623,
+    "active_users_avg": 49.4,
+    "new_users_total": 57570,
+    "new_users_ratio": 0.9049,
+    "sessions_total": 72451,
+    "pages_total_views": 141298,
+    "unique_page_titles": 2907,
+    "countries_seen": 166,
     "top_country": "CN",
-    "top_country_share": 0.2597,
+    "top_country_share": 0.3127,
     "engagement_time_avg_seconds": 0.0,
-    "weekday_peak": "Wednesday",
-    "weekday_peak_value": 100.25,
+    "weekday_peak": "Thursday",
+    "weekday_peak_value": 57.93,
     "weekend_trough": "Sunday",
-    "weekend_trough_value": 47.0,
-    "raw_weekly_retention_pct": 0.674,
-    "cohort_weeks_available": 6,
-    "page_title_junk_count": 6,
-    "test_event_ratio": 0.0452
+    "weekend_trough_value": 34.96,
+    "raw_weekly_retention_pct": 0.323,
+    "cohort_weeks_available": 5,
+    "page_title_junk_count": 20,
+    "test_event_ratio": 0.0021
   },
   "schema_problems": [
-    "retention_cohorts[1 Mar - 7 Mar]: non-monotonic at Week 5",
-    "retention_cohorts[8 Mar - 14 Mar]: non-monotonic at Week 4",
-    "retention_cohorts[15 Mar - 21 Mar]: non-monotonic at Week 2"
+    "retention_cohorts[Oct 25 - Oct 31]: non-monotonic at Week 4",
+    "retention_cohorts[Nov 15 - Nov 21]: non-monotonic at Week 2"
   ],
   "geo_shares": {
-    "apac_presumptive_cloud_hubs": 0.5056,
-    "north_america": 0.3767,
-    "rest_of_world": 0.1177
+    "apac_presumptive_cloud_hubs": 0.4921,
+    "north_america": 0.3677,
+    "rest_of_world": 0.1401
   },
   "bot_signals": {
-    "views_per_session": 1.835,
-    "sessions_per_active_user": 1.193,
-    "new_user_ratio": 0.9005,
+    "views_per_session": 1.95,
+    "sessions_per_active_user": 1.139,
+    "new_user_ratio": 0.9049,
     "avg_engagement_seconds": 0.0,
-    "apac_cloud_hub_share": 0.5056,
-    "top_country_share": 0.2597,
-    "junk_title_view_share": 0.0452,
-    "composite_bot_suspicion_score": 1.0
+    "apac_cloud_hub_share": 0.4921,
+    "top_country_share": 0.3127,
+    "junk_title_view_share": 0.0021,
+    "composite_bot_suspicion_score": 0.9
   },
   "retention": {
-    "raw_week1_pct": 0.674,
-    "discharge_adjusted_week1_pct": 1.376,
-    "upper_bound_week1_pct": 1.686,
-    "dau_returning_fraction_pct": 9.954,
+    "raw_week1_pct": 0.323,
+    "discharge_adjusted_week1_pct": 0.658,
+    "upper_bound_week1_pct": 0.806,
+    "dau_returning_fraction_pct": 9.514,
     "existing_report_claim_pct": 15.9,
-    "notes": "hospitalized_share=0.60, hospitalized_still_here_at_week1=0.15, w0=2373, w1=16, eligible=1163"
+    "notes": "hospitalized_share=0.60, hospitalized_still_here_at_week1=0.15, w0=2480, w1=8, eligible=1215"
   },
   "retention_nonmonotonic": [
     {
-      "cohort": "1 Mar - 7 Mar",
-      "week": "Week 5",
-      "previous": 2,
-      "current": 3
-    },
-    {
-      "cohort": "8 Mar - 14 Mar",
+      "cohort": "Oct 25 - Oct 31",
       "week": "Week 4",
-      "previous": 2,
-      "current": 3
+      "previous": 0,
+      "current": 1
     },
     {
-      "cohort": "15 Mar - 21 Mar",
+      "cohort": "Nov 15 - Nov 21",
       "week": "Week 2",
-      "previous": 1,
-      "current": 2
+      "previous": 0,
+      "current": 1
     }
   ],
   "channels": {
     "top_channel": "Direct",
-    "top_channel_share": 0.7617,
-    "top2_share": 0.9827,
-    "hhi": 0.6292,
-    "n_channels": 4,
+    "top_channel_share": 0.6704,
+    "top2_share": 0.9676,
+    "hhi": 0.5383,
+    "n_channels": 7,
     "shares": {
-      "Direct": 0.7617,
-      "Organic Search": 0.2211,
-      "Referral": 0.0102,
-      "Organic Social": 0.007
+      "Direct": 0.6704,
+      "Organic Search": 0.2972,
+      "Organic Social": 0.0186,
+      "Referral": 0.0131,
+      "AI Assistant": 0.0006,
+      "Unassigned": 0.0001,
+      "Paid Search": 0.0
     }
   },
   "daily_series": {
-    "n": 28,
+    "n": 1288,
     "sorted": true,
     "gaps": 0,
     "duplicates": 0,
-    "first": "2026-03-15",
-    "last": "2026-04-11"
+    "first": "2023-06-01",
+    "last": "2026-12-09"
   }
 }

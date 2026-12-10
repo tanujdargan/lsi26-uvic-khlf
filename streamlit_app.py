@@ -45,7 +45,7 @@ def render_home() -> None:
 
     page_header(
         "Upopolis Analytics Dashboard",
-        "Three years of GA4 traffic — raw exploration, traffic-quality audit, "
+        "Three and a half years of GA4 traffic — raw exploration, traffic-quality audit, "
         "and bot-aware analytical baseline for stakeholders. Built in partnership "
         "with the Kids Health Links Foundation (KHLF).",
     )

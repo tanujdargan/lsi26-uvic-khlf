@@ -22,7 +22,7 @@ def test_summary_shape():
         "raw_weekly_retention_pct", "page_title_junk_count",
     }
     assert required.issubset(d.keys())
-    assert d["window_days"] == 1048
+    assert d["window_days"] == 1288
 
 
 def test_country_flags_top_non_anglo():
@@ -45,7 +45,7 @@ def test_daily_series_no_gaps():
     assert d["sorted"] is True
     assert d["gaps"] == 0
     assert d["duplicates"] == 0
-    assert d["n"] == 1048
+    assert d["n"] == 1288
 
 
 def test_weekday_pattern_has_seven_rows():

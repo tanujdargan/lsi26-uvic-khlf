@@ -3,52 +3,56 @@
   "operator": "Kids Health Links Foundation (KHLF)",
   "data_window": {
     "start": "2023-06-01",
-    "end": "2026-04-13",
-    "days": 1048
+    "end": "2026-12-08",
+    "days_bot_aware": 1088,
+    "days_excluded_bot_suspicious": 199
   },
   "headline_metrics": {
-    "children_and_families_served_unique_users": 36998,
-    "active_user_days_delivered": 41913,
-    "average_daily_users": 40.0,
-    "peak_daily_users": 352,
-    "sessions_delivered": 49930,
-    "page_views_delivered": 104780,
-    "countries_reached": 163
+    "new_users_bot_aware": 31399,
+    "new_users_raw": 57426,
+    "peak_daily_users_raw": 1680,
+    "active_user_days_delivered": 36619,
+    "average_daily_users": 33.7,
+    "peak_daily_users": 156,
+    "sessions_delivered": 72451,
+    "page_views_delivered": 141298,
+    "countries_reached": 166
   },
   "year_over_year": [
     {
       "year": 2023,
-      "days": 214,
-      "avg_dau": 25.8,
-      "total_new_users": 4941
+      "days": 212,
+      "avg_dau": 25.6,
+      "total_new_users": 4845
     },
     {
       "year": 2024,
-      "days": 366,
-      "avg_dau": 25.8,
-      "total_new_users": 7514
+      "days": 365,
+      "avg_dau": 25.6,
+      "total_new_users": 7404
     },
     {
       "year": 2025,
-      "days": 365,
-      "avg_dau": 45.5,
-      "total_new_users": 14787
+      "days": 319,
+      "avg_dau": 32.6,
+      "total_new_users": 8764
     },
     {
       "year": 2026,
-      "days": 103,
-      "avg_dau": 100.4,
-      "total_new_users": 9756
+      "days": 192,
+      "avg_dau": 59.7,
+      "total_new_users": 10386
     }
   ],
-  "mission_aligned_content_share_pct": 34.81,
+  "mission_aligned_content_share_pct": 92.79,
   "acquisition_channels": {
-    "Direct": 20703,
-    "Organic Search": 14778,
-    "Organic Social": 926,
-    "Referral": 584,
-    "Unassigned": 6,
+    "Direct": 38594,
+    "Organic Search": 17111,
+    "Organic Social": 1070,
+    "Referral": 753,
+    "AI Assistant": 33,
+    "Unassigned": 8,
     "Paid Search": 1
   },
-  "platform_reach_per_year_summary": "Upopolis served approximately 36,998 unique children and family members over 1,048 days (2.9 years) at zero acquisition cost. Peak engagement reached 352 children in a single day. The platform is operated by KHLF without paid marketing \u2014 56% of users arrive via direct visits and 40% via organic search."
+  "platform_reach_per_year_summary": "Excluding 199 days flagged as likely automated traffic, Upopolis recorded about 31,399 new users (GA4 counts browsers and devices, not individual people) across 1,088 days, with no paid acquisition. The busiest of those days had 156 users. 67% of new users arrive via direct visits and 30% via organic search (channel totals are whole-window GA4 figures and include suspected automated traffic)."
 }

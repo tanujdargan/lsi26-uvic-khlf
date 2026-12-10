@@ -286,7 +286,7 @@ footer code { background: var(--parchment); padding: 1px 6px; border-radius: 4px
   <p class="subhead">
     Built for the Kids Health Links Foundation team. Plain language, no jargon.
     Every chart on this page comes from a real model trained on __TOTAL_DAYS__ days
-    of Upopolis GA4 data (Jun 1 2023 → Apr 13 2026).
+    of Upopolis GA4 data (Jun 1 2023 → Dec 9 2026).
   </p>
 </div>
 
@@ -621,7 +621,8 @@ new Chart(document.getElementById('forecastChart'), {
 const an = DATA.anomalies.slice(0, 10);
 const aTbody = document.getElementById('anomaliesTable');
 const interpret = (date, dau) => {
-  if (date === '2026-02-11') return 'All-time peak — the existing report\\'s 352 DAU max';
+  if (date === '2026-08-20' || date === '2026-08-21') return 'Aug 2026 spike, >99% new users — likely bot traffic';
+  if (date === '2026-02-11') return 'Feb 2026 peak (352 DAU), the April report\\'s max';
   if (date === '2026-03-25') return 'Cooldown-period spike, unknown cause — investigate first';
   if (date >= '2025-10-01' && date <= '2025-10-31') return 'Surge start (Oct 2025)';
   if (date >= '2025-11-01' && date <= '2025-11-30') return 'November surge spike';
