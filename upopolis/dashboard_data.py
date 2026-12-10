@@ -28,6 +28,37 @@ JOURNEY_DIR = ANALYSIS_DIR / "aggregate_user_journey"
 
 
 # ---------------------------------------------------------------------------
+# Cache freshness
+# ---------------------------------------------------------------------------
+
+def _data_version() -> float:
+    """Latest mtime across the GA4 export and the generated analysis outputs."""
+    files = [default_ga4_export_path(), *ANALYSIS_DIR.rglob("*.csv"),
+             *ANALYSIS_DIR.rglob("*.json")]
+    return max((f.stat().st_mtime for f in files if f.exists()), default=0.0)
+
+
+@st.cache_resource(show_spinner=False)
+def _seen_data_version() -> dict:
+    return {"version": None}
+
+
+def ensure_fresh_caches() -> None:
+    """Clear Streamlit caches when the data files change.
+
+    Cache keys only cover function source and arguments, and the loaders take
+    none (or unhashed `_bundle`), so a deploy that changes only data kept
+    serving the previous export. Called once per rerun from `configure_page`.
+    """
+    seen = _seen_data_version()
+    version = _data_version()
+    if seen["version"] != version:
+        st.cache_data.clear()
+        load_bundle.clear()
+        seen["version"] = version
+
+
+# ---------------------------------------------------------------------------
 # Raw GA4 loading
 # ---------------------------------------------------------------------------
 
