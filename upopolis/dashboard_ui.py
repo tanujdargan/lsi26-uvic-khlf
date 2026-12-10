@@ -157,6 +157,9 @@ def configure_page(title: str) -> None:
         pass
     st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
 
+    from .dashboard_data import ensure_fresh_caches  # local: avoids import cycle
+    ensure_fresh_caches()
+
 
 def page_header(title: str, subtitle: str | None = None) -> None:
     sub = f'<div class="sub">{subtitle}</div>' if subtitle else ""
